@@ -1,158 +1,127 @@
 {{define "title"}}{{.Project.Name}} — MESCam{{end}}
-{{define "header_right"}}<span class="text-sm font-semibold text-white truncate max-w-[180px] sm:max-w-none">{{.Project.Name}}</span>{{end}}
+{{define "header_left"}}<a href="/" class="flex items-center gap-1 -ml-1.5 text-white no-underline text-[16px]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Projects</a>{{end}}{{define "tab"}}projects{{end}}
 
 {{define "content"}}
-<!-- Inspections for this project -->
-<div class="bg-white rounded-xl mx-4 mt-4 p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-        <h2 class="text-lg font-bold text-mes-ink">📋 Inspections</h2>
-        <a href="/p/{{.Project.Slug}}/map" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 no-underline">🗺 Photo map</a>
+<div class="max-w-3xl mx-auto px-[22px] pt-6 pb-10">
+    <!-- Title -->
+    <h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] font-medium text-mes-ink break-words">{{.Project.Name}}</h1>
+    {{if deref .Project.Address}}<p class="mt-1.5 text-[16px] text-gray-500">{{deref .Project.Address}}</p>{{end}}
+
+    <!-- Quick actions -->
+    <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button onclick="takePhotos()" class="py-[15px] bg-mes-rust text-white rounded-lg text-[16px] font-medium flex items-center justify-center gap-2">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photos
+        </button>
+        <label for="file-input" class="py-[15px] bg-white border border-mes-line rounded-lg text-[16px] font-medium text-mes-ink flex items-center justify-center gap-2 cursor-pointer no-select">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.3"/></svg>From library
+        </label>
     </div>
+    <a href="/p/{{.Project.Slug}}/map" class="tap mt-2.5 flex items-center gap-3 px-4 py-[13px] bg-white border border-mes-line rounded-lg no-underline text-mes-ink">
+        <svg class="text-gray-500" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>
+        <span class="flex-1 text-[16px] font-medium">Photo map</span><svg class="flex-shrink-0 text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+
+    <!-- Upload details -->
+    <div class="mt-3 bg-white border border-mes-line rounded-[10px] p-5 space-y-4">
+        <div>
+            <label for="worker-select" class="block text-[13px] text-gray-500 mb-1">Who is shooting</label>
+            <select id="worker-select" onchange="workerChanged()" class="w-full px-3 py-3 border-2 rounded-[7px] appearance-auto">
+                <option value="">Select your name</option>
+                {{range .Workers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+                <option value="other">Someone else</option>
+            </select>
+            <input type="text" id="other-name" placeholder="Type your name" class="hidden mt-2 w-full px-3.5 py-3 border-2 rounded-[7px]">
+        </div>
+        <div>
+            <div class="text-[13px] text-gray-500 mb-1.5">Tag</div>
+            <div class="grid grid-cols-4 gap-2">
+                <button type="button" class="tag-btn py-2.5 border-2 border-mes-line rounded-lg text-[14px] font-medium text-mes-ink bg-white" data-tag="progress" onclick="toggleTag(this)">Progress</button>
+                <button type="button" class="tag-btn py-2.5 border-2 border-mes-line rounded-lg text-[14px] font-medium text-mes-ink bg-white" data-tag="before" onclick="toggleTag(this)">Before</button>
+                <button type="button" class="tag-btn py-2.5 border-2 border-mes-line rounded-lg text-[14px] font-medium text-mes-ink bg-white" data-tag="after" onclick="toggleTag(this)">After</button>
+                <button type="button" class="tag-btn py-2.5 border-2 border-mes-line rounded-lg text-[14px] font-medium text-mes-ink bg-white" data-tag="issue" onclick="toggleTag(this)">Issue</button>
+            </div>
+        </div>
+
+        <!-- Property / Unit picker (PropertyOS only; stays hidden in MESCam) -->
+        <div id="pu-picker" class="hidden" data-project-name="{{.Project.Name}}">
+            <select id="prop-select" onchange="propChanged()" class="w-full px-3 py-3 border-2 rounded-[7px] appearance-auto mb-2"><option value="">This project</option></select>
+            <select id="unit-select" class="w-full px-3 py-3 border-2 rounded-[7px] appearance-auto hidden"><option value="">Whole project</option></select>
+        </div>
+
+        <div>
+            <label for="caption" class="block text-[13px] text-gray-500 mb-1">Caption</label>
+            <textarea id="caption" rows="2" placeholder="Optional" class="w-full px-3.5 py-3 border-2 rounded-[7px] resize-none"></textarea>
+        </div>
+        <input type="file" id="file-input" accept="image/*" multiple class="file-input-ios">
+        <input type="file" id="camera-input" accept="image/*" capture="environment" class="file-input-ios">
+        <div id="drop-area" class="hidden border-2 border-dashed border-mes-line rounded-[10px] py-4 px-4 text-center">
+            <p class="text-[13px] text-gray-500">Or drag and drop photos here. JPG, PNG, HEIC, WEBP up to 50 MB each.</p>
+        </div>
+        <div id="upload-status" class="hidden px-4 py-2.5 rounded-[7px] text-[13px] text-center"></div>
+        <div class="space-y-2 empty:hidden" id="upload-queue"></div>
+    </div>
+
+    <!-- Inspections -->
+    <h2 class="mt-8 mb-3 text-[24px] leading-[1.1] tracking-[-0.025em] font-medium text-mes-ink">Inspections</h2>
     {{if .Inspections}}
-    <div class="divide-y divide-gray-100 mb-4">
-        {{range .Inspections}}
-        <div class="flex items-center gap-3 py-2.5">
-            <a href="/inspection/{{.ID}}" class="flex-1 min-w-0 no-underline text-inherit">
-                <div class="text-sm font-semibold text-mes-ink truncate">{{.TemplateName}}</div>
-                <div class="text-xs text-gray-500">{{.StatusLabel}} · {{.CompletedCount}}/{{.TotalCount}} items{{if .InspectorName}} · {{.InspectorName}}{{end}}</div>
-            </a>
-            <a href="/inspection/{{.ID}}/print" target="_blank" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 no-underline">Report</a>
-            <a href="/inspection/{{.ID}}" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-mes-ink text-white hover:bg-mes-hover no-underline">Open</a>
+    <div class="bg-white border border-mes-line rounded-[10px] overflow-hidden">
+        {{range $i, $in := .Inspections}}
+        <div class="px-4 {{if $i}}border-t border-mes-line{{end}}">
+            <div class="flex items-center gap-3 py-[13px]">
+                <a href="/inspection/{{$in.ID}}" class="tap flex-1 min-w-0 no-underline text-inherit">
+                    <div class="text-[16px] leading-[1.3] font-medium text-mes-ink truncate">{{$in.TemplateName}}</div>
+                    <div class="text-[13px] text-gray-500 tabular">{{$in.StatusLabel}} · {{$in.CompletedCount}}/{{$in.TotalCount}}{{if $in.InspectorName}} · {{$in.InspectorName}}{{end}}</div>
+                </a>
+                <a href="/inspection/{{$in.ID}}/print" target="_blank" class="px-3 py-2 text-[13px] font-medium rounded-lg bg-mes-field text-mes-ink no-underline">Report</a>
+            </div>
         </div>
         {{end}}
     </div>
-    {{else}}
-    <p class="text-sm text-gray-500 mb-3">No inspections on this project yet.</p>
     {{end}}
     {{if .Templates}}
-    <details {{if not .Inspections}}open{{end}}>
-        <summary class="list-none cursor-pointer w-full py-3 rounded-lg bg-mes-ink text-white text-sm font-semibold text-center hover:bg-mes-hover">+ Start an inspection</summary>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+    <details class="mt-2.5 group" {{if not .Inspections}}open{{end}}>
+        <summary class="list-none cursor-pointer w-full py-[15px] rounded-lg bg-mes-ink text-white text-[16px] font-medium text-center">Start an inspection</summary>
+        <div class="mt-2.5 bg-white border border-mes-line rounded-[10px] overflow-hidden">
             {{$pid := .Project.ID}}
-            {{range .Templates}}
-            <a href="/inspections/new?template={{.ID}}&project={{$pid}}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-gray-200 hover:border-mes-ink transition-colors no-underline text-inherit">
-                <div class="flex-1 min-w-0">
-                    <div class="text-sm font-semibold text-mes-ink truncate">{{.Name}}</div>
-                    <div class="text-xs text-gray-500">{{.ItemCount}} items</div>
+            {{range $i, $t := .Templates}}
+            <a href="/inspections/new?template={{$t.ID}}&project={{$pid}}" class="tap flex items-center gap-3 pl-4 pr-3 no-underline text-inherit">
+                <svg class="flex-shrink-0 text-gray-500" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg>
+                <div class="flex-1 min-w-0 py-[14px] {{if $i}}border-t border-mes-line{{end}} flex items-center gap-3">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[16px] leading-[1.3] font-medium text-mes-ink truncate">{{$t.Name}}</div>
+                        <div class="text-[13px] text-gray-500 tabular">{{$t.ItemCount}} items</div>
+                    </div>
+                    <svg class="flex-shrink-0 text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
                 </div>
-                <svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
             {{end}}
         </div>
     </details>
     {{end}}
-</div>
-<!-- Upload Section -->
-<div class="bg-white rounded-xl mx-4 mt-4 p-5 shadow-sm">
-    <h2 class="text-lg font-bold text-mes-ink mb-4">📸 Upload Photos</h2>
 
-    <!-- Worker Picker -->
-    <div class="mb-4">
-        <label for="worker-select" class="block text-sm font-semibold text-mes-ink mb-1.5">
-            Who are you? <span class="font-normal text-gray-400 text-xs">(optional)</span>
-        </label>
-        <select id="worker-select" onchange="workerChanged()"
-                class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none appearance-auto">
-            <option value="">— Select your name —</option>
-            {{range .Workers}}
-            <option value="{{.ID}}">{{.Name}}</option>
-            {{end}}
-            <option value="other">Someone else...</option>
-        </select>
-        <input type="text" id="other-name" placeholder="Type your name"
-               class="hidden mt-2 w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base focus:border-mes-primary focus:outline-none">
-    </div>
-
-    <!-- Tags -->
-    <div class="flex gap-2 mb-4 flex-wrap">
-        <button class="tag-btn px-4 py-2 border-2 border-gray-200 rounded-full text-sm font-semibold cursor-pointer transition-all text-mes-primary hover:border-mes-primary" data-tag="progress" onclick="toggleTag(this)">🔨 Progress</button>
-        <button class="tag-btn px-4 py-2 border-2 border-gray-200 rounded-full text-sm font-semibold cursor-pointer transition-all text-cyan-600 hover:border-cyan-600" data-tag="before" onclick="toggleTag(this)">📋 Before</button>
-        <button class="tag-btn px-4 py-2 border-2 border-gray-200 rounded-full text-sm font-semibold cursor-pointer transition-all text-green-600 hover:border-green-600" data-tag="after" onclick="toggleTag(this)">✅ After</button>
-        <button class="tag-btn px-4 py-2 border-2 border-gray-200 rounded-full text-sm font-semibold cursor-pointer transition-all text-red-600 hover:border-red-600" data-tag="issue" onclick="toggleTag(this)">⚠️ Issue</button>
-    </div>
-
-    <!-- Property / Unit picker (from PropertyOS) -->
-    <div id="pu-picker" class="mb-4 hidden" data-project-name="{{.Project.Name}}">
-        <label class="block text-sm font-semibold text-mes-ink mb-1.5">
-            📍 Property &amp; unit <span class="font-normal text-gray-400 text-xs">(optional — tags the photo to a suite)</span>
-        </label>
-        <select id="prop-select" onchange="propChanged()"
-                class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none appearance-auto mb-2">
-            <option value="">— This project (whole property) —</option>
-        </select>
-        <select id="unit-select"
-                class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none appearance-auto hidden">
-            <option value="">— Whole property —</option>
-        </select>
-    </div>
-
-    <!-- Caption -->
-    <textarea id="caption" rows="2" placeholder="Add a caption (optional)"
-              class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base mb-4 resize-none focus:border-mes-primary focus:outline-none"></textarea>
-
-    <!-- Capture row — matches the inspection page: live camera + bulk roll import -->
-    <div class="grid grid-cols-2 gap-2 mb-3">
-        <button onclick="takePhotos()"
-                class="py-4 bg-mes-rust text-white text-sm font-bold rounded-xl cursor-pointer active:bg-mes-rust-hover transition-colors flex items-center justify-center gap-1.5">
-            📷 Take Photos
-        </button>
-        <label for="file-input"
-               class="py-4 bg-white border-2 border-mes-primary text-mes-primary text-sm font-bold rounded-xl shadow cursor-pointer active:bg-mes-primary/10 transition-colors flex items-center justify-center gap-1.5">
-            🖼️ Add from Roll
-        </label>
-    </div>
-    <p class="text-[11px] text-gray-400 text-center mb-3">Take Photos = live camera · Add from Roll = pick many from your gallery</p>
-    <input type="file" id="file-input" accept="image/*" multiple class="file-input-ios">
-    <input type="file" id="camera-input" accept="image/*" capture="environment" class="file-input-ios">
-
-    <!-- Drop Zone (desktop) -->
-    <div id="drop-area"
-         class="hidden border-2 border-dashed border-gray-200 rounded-xl py-4 px-4 text-center mb-3">
-        <p class="text-sm text-gray-400">or drag &amp; drop files here</p>
-        <div class="text-xs text-gray-400 mt-0.5">JPG, PNG, HEIC, WEBP • Max 50MB each</div>
-    </div>
-
-    <!-- Upload Status -->
-    <div id="upload-status" class="hidden px-4 py-2.5 rounded-lg text-sm text-center"></div>
-
-    <!-- Upload Queue -->
-    <div class="mt-4 space-y-2" id="upload-queue"></div>
-</div>
-
-<!-- Photo Gallery -->
-<div class="px-4 pb-6">
-    <h2 class="text-lg font-bold text-mes-ink pt-4 mb-3">📸 Photos ({{.PhotoCount}})</h2>
-
+    <!-- Photos -->
+    <div id="gallery">
+    <h2 id="gallery-heading" class="mt-8 mb-1 text-[24px] leading-[1.1] tracking-[-0.025em] font-medium text-mes-ink">Photos <span class="text-gray-400 tabular">{{.PhotoCount}}</span></h2>
     {{if .DayGroups}}
     {{range $dg := .DayGroups}}
-    <div class="mb-6">
-        <div class="flex items-center justify-between py-3 border-b-2 border-mes-primary mb-3">
-            <span class="text-base font-bold text-mes-ink">{{$dg.Label}}</span>
-            <span class="text-sm text-gray-500 font-semibold">{{len $dg.Photos}} photos</span>
+    <div class="day-group mb-6">
+        <div class="flex items-center justify-between py-3">
+            <span class="text-[16px] font-medium text-mes-ink">{{$dg.Label}}</span>
+            <span class="day-count text-[13px] text-gray-500 tabular">{{len $dg.Photos}} photo{{if ne (len $dg.Photos) 1}}s{{end}}</span>
         </div>
-        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1.5">
             {{range $dg.Photos}}
-            <div class="photo-tile relative rounded-lg overflow-hidden bg-gray-200 aspect-square cursor-pointer"
-                 onclick="openLightbox(this)">
-                <img src="/media/thumb/{{$.Project.Slug}}/{{.Filename}}"
-                     alt="{{deref .Caption}}" loading="lazy"
-                     class="w-full h-full object-cover">
+            <div class="photo-tile relative rounded-[7px] overflow-hidden bg-mes-field aspect-square cursor-pointer" onclick="openLightbox(this)">
+                <img src="/media/thumb/{{$.Project.Slug}}/{{.Filename}}" alt="{{deref .Caption}}" loading="lazy" class="w-full h-full object-cover">
                 {{if .Tag}}
-                <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold text-white uppercase
-                    {{if eq (deref .Tag) "before"}}bg-cyan-500{{end}}
-                    {{if eq (deref .Tag) "after"}}bg-green-500{{end}}
-                    {{if eq (deref .Tag) "issue"}}bg-red-500{{end}}
-                    {{if eq (deref .Tag) "progress"}}bg-mes-primary{{end}}
-                ">{{deref .Tag}}</span>
-                {{end}}
-                {{if eq (deref .Scope) "tenant"}}
-                <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-mes-ink/85 text-white max-w-[85%] truncate" title="{{deref .TenantName}}">🏢 {{if deref .TenantName}}{{deref .TenantName}}{{else}}Tenant{{end}}</span>
+                <span class="absolute top-1.5 left-1.5 px-[7px] py-[2px] rounded-[6px] text-[11px] font-medium capitalize
+                    {{if eq (deref .Tag) "before"}}bg-[#DCE8EC] text-mes-ink{{end}}
+                    {{if eq (deref .Tag) "after"}}bg-[#DFEDD2] text-[#2F6A43]{{end}}
+                    {{if eq (deref .Tag) "issue"}}bg-[#F6E4DE] text-[#9C4B32]{{end}}
+                    {{if eq (deref .Tag) "progress"}}bg-white text-mes-ink{{end}}">{{deref .Tag}}</span>
                 {{end}}
                 {{if ne .DisplayName "Unknown"}}
-                <div class="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-mes-primary text-white text-[11px] font-bold flex items-center justify-center shadow ring-1 ring-white/60" title="{{.DisplayName}}">
-                    {{initials .DisplayName}}
-                </div>
+                <div class="absolute bottom-1.5 left-1.5 w-6 h-6 rounded-full bg-mes-ink/85 text-white text-[10px] font-medium flex items-center justify-center" title="{{.DisplayName}}">{{initials .DisplayName}}</div>
                 {{end}}
             </div>
             {{end}}
@@ -160,21 +129,22 @@
     </div>
     {{end}}
     {{else}}
-    <div class="text-center py-12 text-gray-500">
-        <div class="text-5xl mb-2">📷</div>
-        <p class="text-base">No photos yet. Be the first!</p>
+    <div class="gallery-empty mt-3 bg-white border border-mes-line rounded-[10px] px-6 py-10 text-center">
+        <div class="text-[16px] font-medium text-mes-ink">No photos yet</div>
+        <p class="mt-1 text-[13px] text-gray-500">Tap Take photos to start.</p>
     </div>
     {{end}}
+    </div>
 </div>
 
 <!-- Camera Overlay -->
 <div id="camera-overlay" class="fixed inset-0 bg-black z-[900] flex-col" style="display:none">
     <!-- Top bar -->
-    <div class="flex items-center px-4 py-3 bg-black/80 text-white gap-3 z-10">
-        <button onclick="closeCamera()" class="bg-transparent border-none text-white text-3xl cursor-pointer p-1">✕</button>
+    <div class="flex items-center px-4 py-3 bg-black/80 text-white gap-3 z-10" style="padding-top:calc(12px + var(--sat))">
+        <button onclick="closeCamera()" aria-label="Close camera" class="w-10 h-10 flex items-center justify-center text-white"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <span id="shot-counter" class="text-lg font-bold">0 shots</span>
         <div class="flex-1"></div>
-        <button onclick="flipCamera()" class="bg-white/20 rounded-full w-10 h-10 flex items-center justify-center text-xl">🔄</button>
+        <button onclick="flipCamera()" aria-label="Switch camera" class="bg-white/20 rounded-full w-10 h-10 flex items-center justify-center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><path d="M9.5 13a2.5 2.5 0 0 1 4.3-1.7M14.5 13a2.5 2.5 0 0 1-4.3 1.7"/></svg></button>
     </div>
     <!-- Viewfinder -->
     <div class="flex-1 flex items-center justify-center overflow-hidden bg-black">
@@ -183,7 +153,7 @@
     <!-- Flash overlay -->
     <div id="camera-flash-el" class="fixed inset-0 bg-white pointer-events-none z-[910]" style="opacity:0"></div>
     <!-- Bottom bar -->
-    <div class="bg-black/80 px-4 py-3">
+    <div class="bg-black/80 px-4 py-3" style="padding-bottom:calc(16px + var(--sab))">
         <div id="thumb-strip" class="thumb-strip flex gap-2 overflow-x-auto pb-3 mb-3" style="min-height:60px"></div>
         <div class="flex justify-center">
             <button onclick="capturePhoto()" id="shutter-btn"
@@ -197,16 +167,16 @@
 
 <!-- Lightbox -->
 <div class="lightbox fixed inset-0 bg-black/95 z-[1000] flex-col" id="lightbox">
-    <div class="flex items-center px-4 py-3 text-white gap-3">
-        <button onclick="closeLightbox()" class="bg-transparent border-none text-white text-3xl cursor-pointer p-1">✕</button>
+    <div class="flex items-center px-4 py-3 text-white gap-2" style="padding-top:calc(12px + var(--sat))">
+        <button onclick="closeLightbox()" aria-label="Close" class="w-10 h-10 -ml-2 flex items-center justify-center text-white"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="flex-1">
             <div class="text-[15px] font-semibold" id="lb-caption"></div>
             <div class="text-xs text-gray-400" id="lb-meta"></div>
         </div>
-        <button onclick="rotateCurrentPhoto('ccw')" title="Rotate left" class="px-2.5 py-1.5 bg-white/20 rounded-lg text-sm hover:bg-white/30 transition-colors">↺</button>
-        <button onclick="rotateCurrentPhoto('cw')" title="Rotate right" class="px-2.5 py-1.5 bg-white/20 rounded-lg text-sm hover:bg-white/30 transition-colors">↻</button>
-        <button onclick="toggleLightboxEdit()" id="lb-edit-btn" class="px-3 py-1.5 bg-white/20 rounded-lg text-sm font-semibold hover:bg-white/30 transition-colors">Edit</button>
-        <button id="lb-delete-btn" onclick="deleteCurrentPhoto()" title="Delete photo" class="px-3 py-1.5 bg-red-600/80 rounded-lg text-sm font-semibold hover:bg-red-600 transition-colors disabled:opacity-50">Delete</button>
+        <button onclick="rotateCurrentPhoto('ccw')" title="Rotate left" aria-label="Rotate left" class="w-9 h-9 flex items-center justify-center bg-white/15 rounded-lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5"/><path d="M4.6 14a8 8 0 1 0 1.9-8.3L4 9"/></svg></button>
+        <button onclick="rotateCurrentPhoto('cw')" title="Rotate right" aria-label="Rotate right" class="w-9 h-9 flex items-center justify-center bg-white/15 rounded-lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v5h-5"/><path d="M19.4 14a8 8 0 1 1-1.9-8.3L20 9"/></svg></button>
+        <button onclick="toggleLightboxEdit()" id="lb-edit-btn" class="px-3 py-1.5 bg-white/15 rounded-lg text-[14px] font-medium">Edit</button>
+        <button id="lb-delete-btn" onclick="deleteCurrentPhoto()" title="Delete photo" class="px-3 py-1.5 bg-[#C0492E] rounded-lg text-[14px] font-medium disabled:opacity-50">Delete</button>
     </div>
     <!-- Edit Panel -->
     <div id="lb-edit-panel" class="hidden px-4 py-3 bg-gray-900 border-b border-gray-700">
@@ -230,7 +200,7 @@
 {{end}}
 
 {{define "scripts"}}
-<script src="/static/js/upload.js?v=9"></script>
+<script src="/static/js/upload.js?v=10"></script>
 <script>
     var PROJECT_ID = {{.Project.ID}};
 
@@ -366,22 +336,13 @@
 
     function toggleTag(btn) {
         var tag = btn.dataset.tag;
-        if (activeTag === tag) {
-            btn.classList.remove('!border-current', '!bg-current', '!text-white');
-            activeTag = null;
-        } else {
-            document.querySelectorAll('.tag-btn').forEach(function(b) {
-                b.classList.remove('!border-current', '!bg-current', '!text-white');
-            });
-            btn.style.backgroundColor = '';
-            btn.style.color = '';
-            // Use inline style for active state since Tailwind can't do dynamic
-            var colors = { progress: '#CE5A2C', before: '#0891b2', after: '#16a34a', issue: '#dc2626' };
-            btn.style.backgroundColor = colors[tag];
-            btn.style.borderColor = colors[tag];
-            btn.style.color = 'white';
-            activeTag = tag;
-        }
+        activeTag = (activeTag === tag) ? null : tag;
+        document.querySelectorAll('.tag-btn').forEach(function(b) {
+            var on = b.dataset.tag === activeTag;
+            b.classList.toggle('border-mes-ink', on);
+            b.classList.toggle('border-mes-line', !on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
     }
 
     // ─── File handling ──────────────────────────────────
@@ -415,7 +376,7 @@
 
         var info = getWorkerInfo();
         if (!info.workerId && !info.workerName) {
-            showStatus('💡 Tip: Select your name above so photos are tagged to you', 'hint');
+            showStatus('Select your name so photos are tagged to you.', 'hint');
             setTimeout(hideStatus, 5000);
         }
         saveWorker();
@@ -569,13 +530,13 @@
             if (tiles[currentPhoto]) {
                 var badge = tiles[currentPhoto].querySelector('span');
                 if (tag) {
-                    var colors = { progress: 'bg-mes-primary', before: 'bg-cyan-500', after: 'bg-green-500', issue: 'bg-red-500' };
+                    var colors = { progress: 'bg-white text-mes-ink', before: 'bg-[#DCE8EC] text-mes-ink', after: 'bg-[#DFEDD2] text-[#2F6A43]', issue: 'bg-[#F6E4DE] text-[#9C4B32]' };
                     if (badge) {
                         badge.textContent = tag;
-                        badge.className = 'absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold text-white uppercase ' + (colors[tag] || '');
+                        badge.className = 'absolute top-1.5 left-1.5 px-[7px] py-[2px] rounded-[6px] text-[11px] font-medium capitalize ' + (colors[tag] || '');
                     } else {
                         var span = document.createElement('span');
-                        span.className = 'absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold text-white uppercase ' + (colors[tag] || '');
+                        span.className = 'absolute top-1.5 left-1.5 px-[7px] py-[2px] rounded-[6px] text-[11px] font-medium capitalize ' + (colors[tag] || '');
                         span.textContent = tag;
                         tiles[currentPhoto].appendChild(span);
                     }
@@ -654,7 +615,7 @@
                     var grid = tile.parentElement;
                     tile.remove();
                     if (grid && grid.querySelectorAll('.photo-tile').length === 0) {
-                        var dayBlock = grid.closest('.mb-6');
+                        var dayBlock = grid.closest('.day-group');
                         if (dayBlock) dayBlock.remove();
                     }
                 }
@@ -662,14 +623,14 @@
                 photos.splice(idx, 1);
 
                 // Update "Photos (N)" heading
-                var heading = document.querySelector('.px-4.pb-6 > h2');
+                var heading = document.getElementById('gallery-heading');
                 if (heading) {
-                    heading.textContent = '📸 Photos (' + photos.length + ')';
+                    heading.innerHTML = 'Photos <span class="text-gray-400 tabular">' + photos.length + '</span>';
                 }
 
                 // Update per-day counts still on the page
-                document.querySelectorAll('.mb-6').forEach(function(block) {
-                    var countEl = block.querySelector('.text-sm.text-gray-500.font-semibold');
+                document.querySelectorAll('.day-group').forEach(function(block) {
+                    var countEl = block.querySelector('.day-count');
                     var dayTiles = block.querySelectorAll('.photo-tile');
                     if (countEl) {
                         countEl.textContent = dayTiles.length + ' photo' + (dayTiles.length === 1 ? '' : 's');
@@ -678,12 +639,12 @@
 
                 if (photos.length === 0) {
                     closeLightbox();
-                    var gallery = document.querySelector('.px-4.pb-6');
+                    var gallery = document.getElementById('gallery');
                     if (gallery && !gallery.querySelector('.photo-tile')) {
                         var empty = document.createElement('div');
-                        empty.className = 'text-center py-12 text-gray-500';
-                        empty.innerHTML = '<div class="text-5xl mb-2">📷</div><p class="text-base">No photos yet. Be the first!</p>';
-                        gallery.querySelectorAll('.mb-6').forEach(function(el) { el.remove(); });
+                        empty.className = 'mt-3 bg-white border border-mes-line rounded-[10px] px-6 py-10 text-center';
+                        empty.innerHTML = '<div class="text-[16px] font-medium text-mes-ink">No photos yet</div><p class="mt-1 text-[13px] text-gray-500">Tap Take photos to start.</p>';
+                        gallery.querySelectorAll('.day-group').forEach(function(el) { el.remove(); });
                         gallery.appendChild(empty);
                     }
                     showToast('Photo deleted', 'success');

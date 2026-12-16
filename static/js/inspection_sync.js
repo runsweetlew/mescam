@@ -871,41 +871,29 @@ function applyOptimisticStatusUI(itemId, isAdhoc, status) {
     const el = document.getElementById(`${prefix}-${itemId}`);
     if (!el) return;
 
-    const ACTIVE = {
-        pass: ['text-green-700', 'bg-green-100', 'ring-green-400'],
-        fail: ['text-red-700', 'bg-red-100', 'ring-red-400'],
-        needs_attention: ['text-amber-700', 'bg-amber-100', 'ring-amber-400'],
-        na: ['text-gray-700', 'bg-gray-200', 'ring-gray-400'],
-    };
-    const ALL_ACTIVE = [].concat(ACTIVE.pass, ACTIVE.fail, ACTIVE.needs_attention, ACTIVE.na, ['ring-2', 'ring-offset-1', 'font-bold']);
-    const IDLE = ['text-gray-400', 'bg-gray-100', 'hover:bg-gray-200', 'font-medium'];
     const selected = status === 'clear' ? '' : status;
 
-    // Status buttons render data-status = the status they represent.
+    // Status buttons render data-status = the status they represent; the
+    // active one carries data-active (styled in base.html).
     el.querySelectorAll('button[data-status]').forEach(btn => {
         const s = btn.dataset.status;
-        btn.classList.remove(...ALL_ACTIVE, ...IDLE);
         if (s === selected) {
-            btn.classList.add(...ACTIVE[s], 'ring-2', 'ring-offset-1', 'font-bold');
+            btn.dataset.active = '1';
             btn.setAttribute('hx-vals', JSON.stringify({ status: 'clear' }));
         } else {
-            btn.classList.add(...IDLE);
+            delete btn.dataset.active;
             btn.setAttribute('hx-vals', JSON.stringify({ status: s }));
         }
     });
-
-    // Card border follows the status
-    el.classList.remove('border-gray-100', 'border-green-200', 'bg-green-50/30', 'border-red-200', 'bg-red-50/30', 'border-amber-200', 'bg-amber-50/30', 'border-gray-200', 'bg-gray-50');
-    const BORDER = { pass: ['border-green-200', 'bg-green-50/30'], fail: ['border-red-200', 'bg-red-50/30'], needs_attention: ['border-amber-200', 'bg-amber-50/30'], na: ['border-gray-200', 'bg-gray-50'] };
-    el.classList.add(...(BORDER[selected] || ['border-gray-100']));
+    el.dataset.state = selected;
 
     // Add queued indicator
     let indicator = el.querySelector('.offline-sync-indicator');
     if (!indicator) {
         indicator = document.createElement('span');
-        indicator.className = 'offline-sync-indicator inline-flex items-center gap-1 text-[10px] text-amber-600 ml-2';
+        indicator.className = 'offline-sync-indicator inline-flex items-center gap-1 text-[12px] font-normal text-gray-500 ml-2';
         indicator.innerHTML = '<svg class="w-3 h-3 animate-pulse" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"/></svg> queued';
-        const nameEl = el.querySelector('.text-sm.font-medium, p.text-sm');
+        const nameEl = el.querySelector('.item-label');
         if (nameEl) nameEl.appendChild(indicator);
     }
 }

@@ -65,21 +65,19 @@ const batchTracker = (function() {
         if (!banner) {
             banner = document.createElement('div');
             banner.id = 'batch-progress-banner';
-            banner.style.cssText = 'position:sticky;top:0;z-index:50;background:#0f766e;color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;gap:10px;';
+            banner.style.cssText = 'background:#1F1F1F;color:#fff;padding:12px 14px;border-radius:10px;font-weight:500;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;';
             container.style.display = 'block';
             container.prepend(banner);
         }
 
         const processed = uploaded + failed;
         const pctNum = total > 0 ? Math.round((processed / total) * 100) : 0;
-        const failedTxt = failed > 0 ? ` · <span style="color:#fecaca">${failed} failed</span>` : '';
-        const icon = done ? (failed > 0 ? '⚠️' : '✅') : '📤';
+        const failedTxt = failed > 0 ? ` · ${failed} failed` : '';
         const label = done
             ? (failed > 0 ? `Done with ${failed} failed of ${total}` : `Uploaded ${uploaded} of ${total}`)
             : `Uploading ${uploaded} of ${total}${failedTxt}`;
 
         banner.innerHTML = `
-            <span style="font-size:18px">${icon}</span>
             <div style="flex:1">
                 <div>${label}</div>
                 <div style="height:6px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:6px;overflow:hidden">

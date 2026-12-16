@@ -70,6 +70,7 @@ func NewRenderer() *Renderer {
 			return strings.ToUpper(result)
 		},
 		"appVersion": func() string { return AppVersion },
+		"progressHTML": func(st InspectionStats) template.HTML { return template.HTML(progressHTML(st, false)) },
 		"safeHTML": func(s string) template.HTML {
 			return template.HTML(s)
 		},

@@ -1,226 +1,110 @@
 {{define "title"}}MESCam{{end}}
 
-{{define "header_right"}}<a href="/admin" class="text-mes-mist hover:text-white transition-colors">Admin</a>{{end}}
+{{define "tab"}}projects{{end}}
 
 {{define "content"}}
-<!-- Tab Navigation -->
-<div class="bg-white border-b border-gray-200 sticky top-[52px] z-40">
-    <div class="flex">
-        <button id="tab-btn-projects" onclick="switchTab('projects')"
-                class="flex-1 py-3 text-center text-sm font-semibold transition-colors border-b-2 border-mes-primary text-mes-ink">
-            📷 Projects
-        </button>
-        <button id="tab-btn-inspections" onclick="switchTab('inspections')"
-                class="flex-1 py-3 text-center text-sm font-semibold transition-colors border-b-2 border-transparent text-gray-400 hover:text-gray-600">
-            📋 Inspections
+<!-- Projects -->
+<section id="tab-projects" class="tab-panel px-[22px] pt-6 pb-8 max-w-3xl mx-auto">
+    <div class="flex items-end justify-between gap-3 mb-5">
+        <h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] font-medium text-mes-ink">Projects</h1>
+        <button type="button" id="new-project-toggle"
+                onclick="document.getElementById('new-project-form').classList.remove('hidden'); this.classList.add('hidden'); document.getElementById('np-name').focus();"
+                class="mb-1 inline-flex items-center gap-1.5 px-4 py-2.5 bg-mes-ink text-white rounded-lg text-[15px] font-medium">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New
         </button>
     </div>
-</div>
 
-<!-- Projects Tab -->
-<div id="tab-projects" class="tab-panel">
-<div class="px-4 pt-4 pb-3 bg-white border-b border-gray-200">
-    <button type="button" id="new-project-toggle" onclick="document.getElementById('new-project-form').classList.remove('hidden'); this.classList.add('hidden'); document.getElementById('np-name').focus();"
-            class="w-full py-3 rounded-lg border-2 border-dashed border-gray-300 text-sm font-semibold text-mes-ink hover:border-mes-ink transition-colors">
-        + New project
-    </button>
     <form id="new-project-form" hx-post="/api/projects"
           hx-on::after-request="if(!event.detail.successful){var e=document.getElementById('np-error'); e.textContent=event.detail.xhr.responseText||'Could not create project'; e.classList.remove('hidden');}"
-          class="hidden space-y-2">
-        <div class="text-base font-semibold text-mes-ink">New project</div>
-        <input id="np-name" name="name" required placeholder="Project name (e.g. Acme Fresno DC)"
-               class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base focus:border-mes-ink focus:outline-none">
-        <div class="grid grid-cols-2 gap-2">
-            <input name="customer" placeholder="Customer (optional)"
-                   class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base focus:border-mes-ink focus:outline-none">
-            <select name="scope" class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-ink focus:outline-none">
-                <option value="">Scope</option><option>PV</option><option>BESS</option><option>PV + BESS</option>
-            </select>
+          class="hidden bg-white border border-mes-line rounded-[10px] p-5 mb-5 space-y-3">
+        <div class="text-[20px] leading-[1.15] tracking-[-0.02em] font-medium text-mes-ink">New project</div>
+        <label class="block"><span class="block text-[13px] text-gray-500 mb-1">Project name</span>
+            <input id="np-name" name="name" required placeholder="Acme Fresno DC" class="w-full px-3.5 py-3 border-2 rounded-[7px]"></label>
+        <div class="grid grid-cols-2 gap-3">
+            <label class="block"><span class="block text-[13px] text-gray-500 mb-1">Customer</span>
+                <input name="customer" placeholder="Optional" class="w-full px-3.5 py-3 border-2 rounded-[7px]"></label>
+            <label class="block"><span class="block text-[13px] text-gray-500 mb-1">Scope</span>
+                <select name="scope" class="w-full px-3 py-3 border-2 rounded-[7px]">
+                    <option value="">Not set</option><option>PV</option><option>BESS</option><option>PV + BESS</option>
+                </select></label>
         </div>
-        <input name="address" placeholder="Address (optional)"
-               class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base focus:border-mes-ink focus:outline-none">
-        <div id="np-error" class="hidden text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2"></div>
-        <div class="flex gap-2">
-            <button type="submit" class="flex-1 py-3 bg-mes-ink text-white rounded-lg font-semibold hover:bg-mes-hover">Create project</button>
+        <label class="block"><span class="block text-[13px] text-gray-500 mb-1">Address</span>
+            <input name="address" placeholder="Optional" class="w-full px-3.5 py-3 border-2 rounded-[7px]"></label>
+        <div id="np-error" class="hidden text-[13px] text-[#9C4B32] bg-[#F6E4DE] rounded-[7px] px-3 py-2"></div>
+        <div class="flex flex-col gap-2 pt-1">
+            <button type="submit" class="w-full py-[15px] bg-mes-ink text-white rounded-lg text-[16px] font-medium">Create project</button>
             <button type="button" onclick="this.closest('form').classList.add('hidden'); document.getElementById('new-project-toggle').classList.remove('hidden');"
-                    class="px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm">Cancel</button>
+                    class="w-full py-[15px] bg-white border border-mes-line rounded-lg text-[16px] font-medium text-mes-ink">Cancel</button>
         </div>
     </form>
-</div>
-{{if .ProjectData}}
-<div class="divide-y divide-gray-200">
-    {{range $ps := .ProjectData}}
-    <a href="/p/{{$ps.Project.Slug}}" class="flex items-center gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition-colors no-underline text-inherit relative group">
-        <!-- Cover thumbnail -->
-        <div class="w-20 h-20 min-w-[5rem] rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-            {{if $ps.RecentPhotos}}
-            <img src="/media/thumb/{{$ps.Project.Slug}}/{{(index $ps.RecentPhotos 0).Filename}}"
-                 class="w-full h-full object-cover" alt="" loading="lazy">
-            {{else}}
-            <div class="w-full h-full flex items-center justify-center text-3xl text-gray-300">📷</div>
-            {{end}}
-        </div>
 
-        <!-- Info -->
-        <div class="flex-1 min-w-0">
-            <div class="text-[17px] font-bold text-mes-ink leading-snug">{{$ps.Project.Name}}</div>
-            <div class="text-sm text-gray-500 leading-snug">{{deref $ps.Project.Address}}</div>
-            <div class="text-xs text-gray-400 mt-0.5">
-                {{if $ps.LastUpdated}}Updated {{formatDateTime $ps.LastUpdated}}{{end}}
+    {{if .ProjectData}}
+    <div class="space-y-2.5">
+        {{range $ps := .ProjectData}}
+        <a href="/p/{{$ps.Project.Slug}}" class="tap flex items-center gap-4 p-3 pr-4 bg-white border border-mes-line rounded-[10px] no-underline text-inherit">
+            <div class="w-16 h-16 rounded-[7px] overflow-hidden bg-mes-field flex-shrink-0 flex items-center justify-center text-gray-400">
+                {{if $ps.RecentPhotos}}
+                <img src="/media/thumb/{{$ps.Project.Slug}}/{{(index $ps.RecentPhotos 0).Filename}}" class="w-full h-full object-cover" alt="" loading="lazy">
+                {{else}}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                {{end}}
             </div>
-        </div>
-
-        <!-- Stats -->
-        <div class="flex gap-6 flex-shrink-0">
-            <div class="text-center">
-                <div class="text-[11px] text-gray-500 uppercase tracking-wide">Photos</div>
-                <div class="text-2xl font-bold text-mes-ink">{{$ps.PhotoCount}}</div>
-            </div>
-            {{if $ps.RecentWorkers}}
-            <div class="text-center">
-                <div class="text-[11px] text-gray-500 uppercase tracking-wide">Team</div>
-                <div class="flex gap-1 justify-center mt-1 flex-wrap">
-                    {{range $ps.RecentWorkers}}
-                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-mes-primary text-white text-[11px] font-bold">{{initials .}}</span>
-                    {{end}}
-                </div>
-            </div>
-            {{end}}
-        </div>
-
-        <!-- Recent photos strip (desktop) -->
-        <div class="hidden lg:flex gap-1.5 flex-shrink-0">
-            {{range $ps.RecentPhotos}}
-            <img src="/media/thumb/{{$ps.Project.Slug}}/{{.Filename}}"
-                 class="w-20 h-20 object-cover rounded-md bg-gray-100" alt="" loading="lazy">
-            {{end}}
-        </div>
-
-        <!-- Share button -->
-        <div onclick="event.preventDefault(); event.stopPropagation(); copyShareLink('{{$ps.Project.Slug}}', '{{$ps.Project.Name}}')"
-             class="flex-shrink-0 w-10 h-10 flex items-center justify-center border-2 border-gray-200 rounded-lg text-lg cursor-pointer hover:border-mes-primary transition-colors">
-            🔗
-        </div>
-    </a>
-    {{end}}
-</div>
-{{else}}
-<div class="text-center py-16 text-gray-500">
-    <div class="text-5xl mb-3">📷</div>
-    <p class="text-lg">No projects yet.</p>
-    <p class="mt-2 text-sm">Tap <span class="font-semibold text-mes-ink">+ New project</span> above to create one.</p>
-</div>
-{{end}}
-</div>
-
-<!-- Inspections Tab -->
-<div id="tab-inspections" class="tab-panel hidden">
-{{if .Templates}}
-<div class="px-4 pt-4 pb-4 bg-white border-b border-gray-200">
-    <div class="text-sm font-medium text-mes-rust mb-1">Start an inspection</div>
-    <div class="text-xs text-gray-500 mb-3">Pick the checklist for where the project is. You choose the project next.</div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {{range .Templates}}
-        <a href="/inspections/new?template={{.ID}}"
-           class="flex items-center gap-3 px-3 py-3 rounded-lg border border-gray-200 bg-white hover:border-mes-ink transition-colors no-underline text-inherit">
-            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0 text-base">📋</div>
             <div class="flex-1 min-w-0">
-                <div class="text-sm font-semibold text-mes-ink truncate">{{.Name}}</div>
-                <div class="text-xs text-gray-500">{{.ItemCount}} items</div>
+                <div class="text-[16px] leading-[1.3] font-medium text-mes-ink truncate">{{$ps.Project.Name}}</div>
+                {{if deref $ps.Project.Address}}<div class="text-[13px] text-gray-500 truncate">{{deref $ps.Project.Address}}</div>{{end}}
+                <div class="text-[13px] text-gray-400 tabular">{{$ps.PhotoCount}} photo{{if ne $ps.PhotoCount 1}}s{{end}}{{if $ps.LastUpdated}} · {{formatDateTime $ps.LastUpdated}}{{end}}</div>
             </div>
-            <svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <button type="button" aria-label="Share project link"
+                    onclick="event.preventDefault(); event.stopPropagation(); copyShareLink('{{$ps.Project.Slug}}', '{{$ps.Project.Name}}')"
+                    class="flex-shrink-0 w-10 h-10 -mr-1 flex items-center justify-center rounded-lg text-gray-500">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+            </button>
         </a>
         {{end}}
     </div>
-</div>
-{{end}}
-<!-- Property Filter Dropdown -->
-{{if or .InspectionData .Properties}}
-<div class="px-4 pt-3 pb-1 bg-white border-b border-gray-100">
-    <div class="relative">
-        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-        </svg>
-        <select id="inspection-property-filter"
-                hx-get="/api/inspections/filter"
-                hx-target="#inspection-list"
-                hx-swap="innerHTML"
-                hx-trigger="change"
-                name="property_id"
-                class="w-full pl-9 pr-8 py-2.5 border-2 border-gray-200 rounded-xl text-sm font-medium
-                       text-mes-ink bg-white appearance-none cursor-pointer
-                       focus:border-mes-primary focus:outline-none transition-colors">
-            <option value="all">All projects</option>
-            {{range .Properties}}
-            <option value="{{.ID}}">{{.Name}}</option>
-            {{end}}
-        </select>
-        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-        </svg>
+    {{else}}
+    <div class="bg-white border border-mes-line rounded-[10px] px-6 py-10 text-center">
+        <div class="text-[16px] font-medium text-mes-ink">No projects yet</div>
+        <p class="mt-1 text-[13px] text-gray-500">Tap New to create the first one.</p>
     </div>
-</div>
-{{end}}
-<div id="inspection-list">
-{{if .InspectionData}}
-<div class="divide-y divide-gray-200">
-    {{range $insp := .InspectionData}}
-    <a href="/inspection/{{$insp.ID}}" class="flex items-center gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition-colors no-underline text-inherit">
-        <!-- Status icon -->
-        <div class="w-14 h-14 min-w-[3.5rem] rounded-lg flex items-center justify-center flex-shrink-0
-            {{if eq $insp.Status "completed"}}bg-green-100 text-green-600
-            {{else if eq $insp.Status "in_progress"}}bg-yellow-100 text-yellow-600
-            {{else}}bg-gray-100 text-gray-400{{end}}">
-            {{if eq $insp.Status "completed"}}
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            {{else if eq $insp.Status "in_progress"}}
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            {{else}}
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-            {{end}}
-        </div>
-
-        <!-- Info -->
-        <div class="flex-1 min-w-0">
-            <div class="text-[17px] font-bold text-mes-ink truncate">{{$insp.PropertyName}}</div>
-            <div class="text-sm text-gray-500 truncate">{{$insp.TemplateName}}</div>
-            <div class="text-xs text-gray-400 mt-0.5">
-                {{if $insp.InspectorName}}by {{$insp.InspectorName}} · {{end}}{{$insp.StatusLabel}}
-            </div>
-        </div>
-
-        <!-- Progress -->
-        <div class="flex-shrink-0 text-center w-16">
-            <div class="text-[11px] text-gray-500 uppercase tracking-wide">Done</div>
-            <div class="text-lg font-bold text-mes-ink">{{$insp.CompletedCount}}/{{$insp.TotalCount}}</div>
-            <div class="w-full bg-gray-200 rounded-full h-1.5 mt-1">
-                <div class="h-1.5 rounded-full {{if eq $insp.Status "completed"}}bg-green-500{{else}}bg-mes-primary{{end}}"
-                     style="width: {{$insp.ProgressPct}}%"></div>
-            </div>
-        </div>
-
-        <!-- Chevron -->
-        <div class="flex-shrink-0 text-gray-300">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </div>
-    </a>
     {{end}}
-</div>
-{{else}}
-<div class="text-center py-16 text-gray-500">
-    <div class="text-5xl mb-3">📋</div>
-    <p class="text-lg">No inspections yet.</p>
-    <p class="mt-2 text-sm">Pick a checklist above to start one.</p>
-</div>
-{{end}}
-</div><!-- /inspection-list -->
+</section>
 
-<!-- New Inspection FAB -->
-<a href="/inspections/new"
-   class="fixed bottom-6 right-6 w-14 h-14 bg-mes-rust hover:bg-mes-rust-hover text-white rounded-full shadow-lg flex items-center justify-center transition-colors z-30">
-    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-</a>
-</div>
+<!-- Inspections -->
+<section id="tab-inspections" class="tab-panel hidden px-[22px] pt-6 pb-8 max-w-3xl mx-auto">
+    <h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] font-medium text-mes-ink mb-5">Inspections</h1>
+
+    {{if .Templates}}
+    <h2 class="text-[13px] font-medium text-gray-500 mb-2">Start a checklist</h2>
+    <div class="bg-white border border-mes-line rounded-[10px] overflow-hidden mb-7">
+        {{range $i, $t := .Templates}}
+        <a href="/inspections/new?template={{$t.ID}}" class="tap flex items-center gap-3 pl-4 pr-3 no-underline text-inherit">
+            <svg class="flex-shrink-0 text-gray-500" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg>
+            <div class="flex-1 min-w-0 py-[15px] {{if $i}}border-t border-mes-line{{end}} flex items-center gap-3">
+                <div class="flex-1 min-w-0">
+                    <div class="text-[16px] leading-[1.3] font-medium text-mes-ink truncate">{{$t.Name}}</div>
+                    <div class="text-[13px] text-gray-500 tabular">{{$t.ItemCount}} items</div>
+                </div>
+                <svg class="flex-shrink-0 text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </div>
+        </a>
+        {{end}}
+    </div>
+    {{end}}
+
+    <div class="flex items-center justify-between gap-3 mb-2">
+        <h2 class="text-[13px] font-medium text-gray-500">Recent</h2>
+        {{if .Properties}}
+        <select id="inspection-property-filter" name="property_id"
+                hx-get="/api/inspections/filter" hx-target="#inspection-list" hx-swap="innerHTML" hx-trigger="change"
+                class="max-w-[60%] pl-3 pr-8 py-2 border-2 rounded-[7px] text-mes-ink">
+            <option value="all">All projects</option>
+            {{range .Properties}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+        </select>
+        {{end}}
+    </div>
+    <div id="inspection-list">{{.InspectionListHTML}}</div>
+</section>
 
 {{template "home_scripts" .}}
 {{end}}
@@ -228,28 +112,12 @@
 {{define "home_scripts"}}
 <script>
 function switchTab(tab) {
-    // Hide all panels
-    document.querySelectorAll('.tab-panel').forEach(function(el) {
-        el.classList.add('hidden');
-    });
-    // Deactivate all tab buttons
-    document.querySelectorAll('[id^="tab-btn-"]').forEach(function(btn) {
-        btn.classList.remove('border-mes-primary', 'text-mes-ink');
-        btn.classList.add('border-transparent', 'text-gray-400');
-    });
-    // Show selected panel
+    document.querySelectorAll('.tab-panel').forEach(function(el) { el.classList.add('hidden'); });
     document.getElementById('tab-' + tab).classList.remove('hidden');
-    // Activate selected button
-    var btn = document.getElementById('tab-btn-' + tab);
-    btn.classList.remove('border-transparent', 'text-gray-400');
-    btn.classList.add('border-mes-primary', 'text-mes-ink');
-    // Update URL without reload
+    document.body.dataset.tab = tab;
+    window.scrollTo(0, 0);
     var url = new URL(window.location);
-    if (tab === 'projects') {
-        url.searchParams.delete('tab');
-    } else {
-        url.searchParams.set('tab', tab);
-    }
+    if (tab === 'projects') url.searchParams.delete('tab'); else url.searchParams.set('tab', tab);
     history.replaceState(null, '', url);
 }
 
@@ -268,7 +136,7 @@ function copyShareLink(slug, name) {
         navigator.share({ title: name + ' — MESCam', url: url });
     } else if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(function() {
-            showToast('Share link copied!', 'success');
+            showToast('Share link copied', 'success');
         });
     } else {
         prompt('Share link:', url);
@@ -278,10 +146,8 @@ function copyShareLink(slug, name) {
 function showToast(message, type) {
     var container = document.getElementById('toast-container');
     var toast = document.createElement('div');
-    toast.className = 'toast pointer-events-auto px-5 py-3 rounded-lg text-sm font-semibold shadow-lg ' +
-        (type === 'success' ? 'bg-green-600 text-white' :
-         type === 'error' ? 'bg-red-600 text-white' :
-         'bg-mes-ink text-white');
+    toast.className = 'toast pointer-events-auto px-5 py-3 rounded-lg text-[15px] font-medium ' +
+        (type === 'error' ? 'bg-[#F6E4DE] text-[#9C4B32]' : 'bg-mes-ink text-white');
     toast.textContent = message;
     container.appendChild(toast);
     requestAnimationFrame(function() { toast.classList.add('show'); });

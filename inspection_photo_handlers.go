@@ -724,7 +724,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 				<div class="relative group">
 					<button type="button" onclick="openLightbox(%d, '%s')" data-photo-id="%d" class="block focus:outline-none focus:ring-2 focus:ring-mes-primary/50 rounded-lg">
 						<img src="%s" alt="Inspection photo"
-							class="w-16 h-16 rounded-lg object-cover border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
+							class="w-16 h-16 rounded-[7px] object-cover bg-mes-field"
 							loading="lazy"/>
 					</button>
 					<button type="button"
@@ -732,7 +732,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 						hx-target="#%s"
 						hx-swap="outerHTML"
 						hx-confirm="Delete this photo?"
-						class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 hover:bg-red-600 text-white rounded-full text-[10px] font-bold leading-none flex items-center justify-center shadow opacity-0 group-hover:opacity-100 active:opacity-100 focus:opacity-100 transition-opacity active:scale-90"
+						class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-mes-ink text-white rounded-full text-[10px] font-bold leading-none flex items-center justify-center shadow opacity-0 group-hover:opacity-100 active:opacity-100 focus:opacity-100 transition-opacity active:scale-90"
 						title="Delete photo">&times;</button>
 				</div>`,
 				p.ID, galleryID, p.ID, thumbURL,
@@ -746,7 +746,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 	// ── Upload button (input INSIDE label + file-input-ios so iOS opens picker) + rapid shoot ──
 	sb.WriteString(fmt.Sprintf(`
 		<div class="flex items-center gap-2">
-			<label class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-mes-primary bg-mes-primary/5 hover:bg-mes-primary/10 border border-mes-primary/30 border-dashed rounded-lg cursor-pointer transition-colors active:scale-95">
+			<label class="no-select inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[14px] font-medium text-mes-ink bg-white border border-mes-line rounded-lg cursor-pointer">
 				<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -762,7 +762,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 					hx-indicator="#upload-spinner-%d"/>
 			</label>
 			<button type="button" onclick="startRapidShoot(%d, %d, false)"
-				class="inline-flex items-center gap-1 px-2.5 py-2.5 text-xs font-semibold text-mes-primary bg-white hover:bg-mes-primary/5 border border-mes-primary/30 rounded-lg cursor-pointer transition-colors active:scale-95"
+				class="inline-flex items-center gap-1 px-3 py-2.5 text-[14px] font-medium text-mes-ink bg-white border border-mes-line rounded-lg cursor-pointer"
 				title="Rapid Shoot: keep camera open between shots">
 				<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
 					<path d="M11.983 1.907a.75.75 0 00-1.292-.657l-8.5 9.5A.75.75 0 002.75 12h6.572l-1.305 6.093a.75.75 0 001.292.657l8.5-9.5A.75.75 0 0017.25 8h-6.572l1.305-6.093z"/>
@@ -815,7 +815,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 				<div class="relative group">
 					<button type="button" onclick="openLightbox(%d, '%s')" data-photo-id="%d" class="block focus:outline-none focus:ring-2 focus:ring-mes-primary/50 rounded-lg">
 						<img src="%s" alt="Inspection photo"
-							class="w-16 h-16 rounded-lg object-cover border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
+							class="w-16 h-16 rounded-[7px] object-cover bg-mes-field"
 							loading="lazy"/>
 					</button>
 					<button type="button"
@@ -823,7 +823,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 						hx-target="#%s"
 						hx-swap="outerHTML"
 						hx-confirm="Delete this photo?"
-						class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 hover:bg-red-600 text-white rounded-full text-[10px] font-bold leading-none flex items-center justify-center shadow opacity-0 group-hover:opacity-100 active:opacity-100 focus:opacity-100 transition-opacity active:scale-90"
+						class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-mes-ink text-white rounded-full text-[10px] font-bold leading-none flex items-center justify-center shadow opacity-0 group-hover:opacity-100 active:opacity-100 focus:opacity-100 transition-opacity active:scale-90"
 						title="Delete photo">&times;</button>
 				</div>`,
 				p.ID, galleryID, p.ID, thumbURL,
@@ -837,7 +837,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 	// ── Upload button (input INSIDE label + file-input-ios so iOS opens picker) + rapid shoot ──
 	sb.WriteString(fmt.Sprintf(`
 		<div class="flex items-center gap-2">
-			<label class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-mes-primary bg-mes-primary/5 hover:bg-mes-primary/10 border border-mes-primary/30 border-dashed rounded-lg cursor-pointer transition-colors active:scale-95">
+			<label class="no-select inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[14px] font-medium text-mes-ink bg-white border border-mes-line rounded-lg cursor-pointer">
 				<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -853,7 +853,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 					hx-indicator="#upload-spinner-adhoc-%d"/>
 			</label>
 			<button type="button" onclick="startRapidShoot(%d, %d, true)"
-				class="inline-flex items-center gap-1 px-2.5 py-2.5 text-xs font-semibold text-mes-primary bg-white hover:bg-mes-primary/5 border border-mes-primary/30 rounded-lg cursor-pointer transition-colors active:scale-95"
+				class="inline-flex items-center gap-1 px-3 py-2.5 text-[14px] font-medium text-mes-ink bg-white border border-mes-line rounded-lg cursor-pointer"
 				title="Rapid Shoot: keep camera open between shots">
 				<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
 					<path d="M11.983 1.907a.75.75 0 00-1.292-.657l-8.5 9.5A.75.75 0 002.75 12h6.572l-1.305 6.093a.75.75 0 001.292.657l8.5-9.5A.75.75 0 0017.25 8h-6.572l1.305-6.093z"/>

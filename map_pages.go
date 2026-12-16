@@ -183,7 +183,7 @@ func (a *App) InspectionMapPage(c echo.Context) error {
 
 var photoMapTmpl = template.Must(template.New("map").Parse(`<!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1F1F1F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>{{.Title}} · Photo map · MESCam</title>
 <link rel="icon" href="/static/img/mes-icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -191,26 +191,26 @@ var photoMapTmpl = template.Must(template.New("map").Parse(`<!DOCTYPE html>
 <style>
 @font-face{font-family:"KP Spatial";src:url(/static/fonts/KPSpatialTrial-Regular.woff2) format("woff2");font-weight:400}
 @font-face{font-family:"KP Spatial";src:url(/static/fonts/KPSpatialTrial-Medium.woff2) format("woff2");font-weight:500}
-*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"KP Spatial",system-ui,sans-serif;color:#1F1F1F;background:#FBFAF8}
-header{position:fixed;top:0;left:0;right:0;z-index:1000;background:#1F1F1F;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px}
-header a.back{color:#B8CDD4;text-decoration:none;font-size:14px;white-space:nowrap}
-header .t{flex:1;min-width:0}header .e{font-size:11px;color:#CE5A2C;letter-spacing:.02em}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"KP Spatial",system-ui,sans-serif;color:#1F1F1F;background:#1F1F1F;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+header{position:fixed;top:0;left:0;right:0;z-index:1000;background:#1F1F1F;color:#fff;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 22px 8px;min-height:calc(52px + env(safe-area-inset-top))}
+header a.back{color:#fff;text-decoration:none;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:2px;margin-left:-6px}
+header .t{flex:1;min-width:0}header .e{font-size:12px;color:rgba(255,255,255,.6)}
 header .n{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .c{font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap}
-#map{position:absolute;top:58px;left:0;right:0;bottom:0}
+#map{position:absolute;top:calc(52px + env(safe-area-inset-top));left:0;right:0;bottom:0}.leaflet-bottom{margin-bottom:env(safe-area-inset-bottom)}
 .pin{width:46px;height:46px;border-radius:8px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);background:#ddd center/cover no-repeat}
-.pin:hover{border-color:#CE5A2C}
+
 .cl{width:52px;height:52px;border-radius:10px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);background:#1F1F1F center/cover no-repeat;position:relative}
 .cl span{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;border-radius:11px;background:#1F1F1F;color:#fff;font:500 12px/22px "KP Spatial",system-ui;text-align:center;padding:0 6px;border:2px solid #fff}
 .leaflet-popup-content{margin:10px;width:240px!important;font-family:"KP Spatial",system-ui}
 .leaflet-popup-content img{width:100%;border-radius:6px;display:block;margin-bottom:8px}
 .pt{font-size:14px;font-weight:500}.ps{font-size:12px;color:#6B665E;margin-top:2px}.pc{font-size:13px;margin-top:6px}
 .pl{display:inline-block;margin-top:8px;font-size:12px;color:#1F1F1F}
-.empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:900;background:#fff;border-radius:12px;padding:20px 22px;max-width:320px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center;font-size:14px;line-height:1.5}
+.empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:900;background:#fff;border-radius:12px;padding:20px 22px;max-width:320px;text-align:center;border:1px solid #E7E5E0;font-size:14px;line-height:1.5}
 .empty b{display:block;font-size:16px;font-weight:500;margin-bottom:6px}
 </style></head><body>
 <header>
-  <a class="back" href="{{.Back}}">&larr; Back</a>
+  <a class="back" href="{{.Back}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
   <div class="t"><div class="e">{{.Eyebrow}}</div><div class="n">{{.Title}}</div></div>
   <div class="c">{{.Located}} of {{.Total}} located</div>
 </header>

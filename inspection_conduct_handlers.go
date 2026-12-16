@@ -133,7 +133,15 @@ func (a *App) InspectionConductPage(c echo.Context) error {
 		}
 	}
 
+	tmplName := ""
+	if checklist.Inspection.TemplateID != nil {
+		if t, err := a.db.GetInspectionTemplateByID(ctx, *checklist.Inspection.TemplateID); err == nil && t != nil {
+			tmplName = t.Name
+		}
+	}
+
 	return c.Render(http.StatusOK, "inspection_conduct", map[string]interface{}{
+		"TemplateName":       tmplName,
 		"Inspection":         checklist.Inspection,
 		"Categories":         checklist.Categories,
 		"RenderedCategories": rendered,
@@ -501,23 +509,30 @@ func (a *App) DeleteAdhocItemHandler(c echo.Context) error {
 
 // renderProgressBarHTML generates the OOB-swappable progress bar fragment.
 func renderProgressBarHTML(stats InspectionStats) string {
+	return progressHTML(stats, true)
+}
+
+// progressHTML is the progress block at the top of an inspection (MARS style).
+func progressHTML(stats InspectionStats, oob bool) string {
+	attr := ""
+	if oob {
+		attr = ` hx-swap-oob="true"`
+	}
 	return fmt.Sprintf(`
-		<div id="inspection-progress" hx-swap-oob="true">
-			<div class="flex items-center justify-between text-xs mb-1">
-				<span class="font-semibold text-mes-ink">%d / %d items</span>
-				<span class="text-gray-400">%d%%</span>
+		<div id="inspection-progress"%s>
+			<div class="flex items-baseline justify-between mb-1.5">
+				<span class="text-[13px] font-medium text-mes-ink tabular">%d of %d done</span>
+				<span class="text-[13px] text-gray-500 tabular">%d%%</span>
 			</div>
-			<div class="w-full bg-gray-200 rounded-full h-2">
-				<div class="h-2 rounded-full bg-mes-primary transition-all duration-300" style="width: %d%%"></div>
-			</div>
-			<div class="flex gap-3 mt-1.5 text-[11px]">
-				<span class="text-green-600">✓ %d pass</span>
-				<span class="text-red-600">✗ %d fail</span>
-				<span class="text-amber-600">⚠ %d attention</span>
-				<span class="text-gray-500">– %d N/A</span>
+			<div class="w-full bg-mes-line rounded-full h-[5px] overflow-hidden"><div class="h-full rounded-full bg-mes-ink transition-all duration-300" style="width: %d%%"></div></div>
+			<div class="flex flex-wrap gap-1.5 mt-2.5 tabular">
+				<span class="px-2 py-[3px] rounded-[6px] text-[12px] font-medium bg-[#DFEDD2] text-[#2F6A43]">%d pass</span>
+				<span class="px-2 py-[3px] rounded-[6px] text-[12px] font-medium bg-[#F6E4DE] text-[#9C4B32]">%d fail</span>
+				<span class="px-2 py-[3px] rounded-[6px] text-[12px] font-medium bg-[#DCE8EC] text-mes-ink">%d attention</span>
+				<span class="px-2 py-[3px] rounded-[6px] text-[12px] font-medium bg-mes-field text-gray-500">%d N/A</span>
 			</div>
 		</div>
-	`, stats.Completed, stats.Total, stats.ProgressPct, stats.ProgressPct,
+	`, attr, stats.Completed, stats.Total, stats.ProgressPct, stats.ProgressPct,
 		stats.Passed, stats.Failed, stats.NeedsAttention, stats.NotApplicable)
 }
 
@@ -542,35 +557,30 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 		itemDivID = fmt.Sprintf("item-%d", item.ItemID)
 	}
 
-	// Status button helper
-	statusBtn := func(status, label, activeColor, activeBg, icon string) string {
+	// Status button helper: state lives in data-active, styled by .st-btn CSS
+	// in base.html, so the offline path (inspection_sync.js) only flips attributes.
+	statusBtn := func(status, label string) string {
 		isActive := currentStatus == status
-		var btnClass string
+		postStatus, active := status, ""
 		if isActive {
-			btnClass = fmt.Sprintf("px-3 py-2 rounded-lg text-xs font-bold transition-all %s %s ring-2 ring-offset-1", activeColor, activeBg)
-		} else {
-			btnClass = "px-3 py-2 rounded-lg text-xs font-medium transition-all text-gray-400 bg-gray-100 hover:bg-gray-200 active:scale-95"
-		}
-		postStatus := status
-		if isActive {
-			postStatus = "clear"
+			postStatus, active = "clear", ` data-active="1" aria-pressed="true"`
 		}
 		return fmt.Sprintf(
-			`<button type="button" data-status="%s" hx-post="%s" hx-vals='{"status":"%s"}' hx-target="#%s" hx-swap="outerHTML" hx-sync="closest div:replace" class="%s">%s %s</button>`,
-			status, statusEndpoint, postStatus, itemDivID, btnClass, icon, label,
+			`<button type="button" class="st-btn" data-status="%s"%s hx-post="%s" hx-vals='{"status":"%s"}' hx-target="#%s" hx-swap="outerHTML" hx-sync="closest div:replace">%s</button>`,
+			status, active, statusEndpoint, postStatus, itemDivID, label,
 		)
 	}
 
 	// Description line
 	descHTML := ""
 	if item.Description != nil && *item.Description != "" {
-		descHTML = fmt.Sprintf(`<p class="text-xs text-gray-400 mt-0.5">%s</p>`, escapeHTML(*item.Description))
+		descHTML = fmt.Sprintf(`<p class="text-[13px] leading-[1.45] text-gray-500 mt-1">%s</p>`, escapeHTML(*item.Description))
 	}
 
 	// Photo required indicator
 	photoIndicatorHTML := ""
 	if item.RequirePhoto {
-		photoIndicatorHTML = `<span class="inline-flex items-center gap-0.5 text-[10px] text-gray-400 ml-1" title="Photo required"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>`
+		photoIndicatorHTML = `<span class="inline-flex align-[-2px] ml-1.5 text-gray-400" title="Photo required"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>`
 	}
 
 	// Photo buckets (auto-created by Take Photos / Add from Roll) skip Pass/Fail chrome
@@ -582,25 +592,25 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 	if item.IsAdhoc && !photoOnly {
 		adhocHTML = fmt.Sprintf(`
 			<div class="flex items-center gap-1.5 mt-1">
-				<span class="inline-flex items-center text-[10px] text-indigo-600 bg-indigo-50 rounded-full px-2 py-0.5 font-medium">+ Ad-hoc</span>
+				<span class="inline-flex items-center text-[12px] text-mes-ink bg-mes-field rounded-[6px] px-2 py-[2px] font-medium">Added on site</span>
 				<button hx-delete="/api/inspections/%d/adhoc/%d" hx-target="#%s" hx-swap="outerHTML"
 					hx-confirm="Remove this ad-hoc item?"
-					class="text-[10px] text-gray-400 hover:text-red-500 transition-colors">remove</button>
+					class="text-[12px] text-gray-500 px-1">Remove</button>
 			</div>`, inspectionID, item.ItemID, itemDivID)
 	} else if photoOnly {
 		adhocHTML = fmt.Sprintf(`
 			<div class="flex items-center gap-1.5 mt-1">
-				<span class="inline-flex items-center text-[10px] text-mes-primary bg-mes-primary/10 rounded-full px-2 py-0.5 font-medium">photos</span>
+				<span class="inline-flex items-center text-[12px] text-mes-ink bg-mes-field rounded-[6px] px-2 py-[2px] font-medium">Photos</span>
 				<button hx-delete="/api/inspections/%d/adhoc/%d" hx-target="#%s" hx-swap="outerHTML"
 					hx-confirm="Remove this photo group and its photos?"
-					class="text-[10px] text-gray-400 hover:text-red-500 transition-colors">remove</button>
+					class="text-[12px] text-gray-500 px-1">Remove</button>
 			</div>`, inspectionID, item.ItemID, itemDivID)
 	}
 
 	// Notes from response
 	notesHTML := ""
 	if item.ResponseNotes != nil && *item.ResponseNotes != "" {
-		notesHTML = fmt.Sprintf(`<div class="mt-1.5 text-xs text-gray-500 italic bg-gray-50 rounded px-2 py-1">%s</div>`, escapeHTML(*item.ResponseNotes))
+		notesHTML = fmt.Sprintf(`<div class="mt-2 text-[13px] text-gray-500 bg-mes-field rounded-[7px] px-2.5 py-1.5">%s</div>`, escapeHTML(*item.ResponseNotes))
 	}
 
 	// Photo gallery (HTMX-driven: thumbnails + upload + delete)
@@ -611,48 +621,23 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 		photoGalleryHTML = renderPhotoGalleryHTML(inspectionID, item.ItemID, photos)
 	}
 
-	// Border color based on status
-	borderClass := "border-gray-100"
-	if currentStatus == "pass" {
-		borderClass = "border-green-200 bg-green-50/30"
-	} else if currentStatus == "fail" {
-		borderClass = "border-red-200 bg-red-50/30"
-	} else if currentStatus == "needs_attention" {
-		borderClass = "border-amber-200 bg-amber-50/30"
-	} else if currentStatus == "na" {
-		borderClass = "border-gray-200 bg-gray-50"
-	}
-
 	statusRowHTML := ""
 	if !photoOnly {
-		statusRowHTML = fmt.Sprintf(`
-			<div class="flex flex-wrap gap-2 mt-2.5">
-				%s
-				%s
-				%s
-				%s
-			</div>`,
-			statusBtn("pass", "Pass", "text-green-700", "bg-green-100 ring-green-400", "✓"),
-			statusBtn("fail", "Fail", "text-red-700", "bg-red-100 ring-red-400", "✗"),
-			statusBtn("needs_attention", "Attention", "text-amber-700", "bg-amber-100 ring-amber-400", "⚠"),
-			statusBtn("na", "N/A", "text-gray-700", "bg-gray-200 ring-gray-400", "–"),
-		)
+		statusRowHTML = `<div class="grid grid-cols-4 gap-1.5 mt-3">` +
+			statusBtn("pass", "Pass") + statusBtn("fail", "Fail") +
+			statusBtn("needs_attention", "Attention") + statusBtn("na", "N/A") + `</div>`
 	}
 
 	return fmt.Sprintf(`
-		<div id="%s" class="border rounded-xl p-3 %s transition-colors">
-			<div class="flex items-start justify-between gap-2">
-				<div class="flex-1 min-w-0">
-					<span class="text-sm font-medium text-mes-ink">%s</span>%s
-					%s
-					%s
-					%s
-				</div>
-			</div>
+		<div id="%s" class="item-card" data-state="%s">
+			<div class="item-label text-[16px] leading-[1.3] font-medium text-mes-ink">%s%s</div>
+			%s
+			%s
+			%s
 			%s
 			%s
 		</div>`,
-		itemDivID, borderClass,
+		itemDivID, currentStatus,
 		escapeHTML(item.Label), photoIndicatorHTML,
 		descHTML,
 		adhocHTML,

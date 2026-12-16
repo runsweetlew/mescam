@@ -1,25 +1,27 @@
 {{define "title"}}Admin — MESCam{{end}}
-{{define "header_right"}}<a href="/" class="text-mes-mist hover:text-white transition-colors">← Back</a><a href="/admin/logout" class="ml-3 text-mes-mist hover:text-white transition-colors">Sign out</a>{{end}}
+{{define "tab"}}admin{{end}}
+{{define "header_right"}}<a href="/admin/logout" class="text-mes-mist no-underline">Sign out</a>{{end}}
 
 {{define "content"}}
-<div class="max-w-4xl mx-auto p-4 space-y-6">
+<div class="max-w-3xl mx-auto px-[22px] pt-6 pb-10 space-y-5">
+    <h1 class="text-[34px] leading-[1.04] tracking-[-0.03em] font-medium text-mes-ink">Admin</h1>
 
     <!-- Inspection Templates Link -->
     <a href="/admin/inspections"
        class="block bg-white rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow no-underline group">
         <div class="flex items-center gap-3">
-            <span class="text-2xl">🔍</span>
+            <svg class="text-gray-500" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg>
             <div class="flex-1">
                 <h2 class="text-lg font-bold text-mes-ink group-hover:text-mes-primary transition-colors">Inspection Templates</h2>
                 <p class="text-sm text-gray-500">Site walk, QA, commissioning and closeout checklists</p>
             </div>
-            <span class="text-gray-400 group-hover:text-mes-primary transition-colors text-xl">→</span>
+            <svg class="text-gray-500" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
         </div>
     </a>
 
     <!-- Projects -->
     <div class="bg-white rounded-xl p-5 shadow-sm">
-        <h2 class="text-lg font-bold text-mes-ink mb-4">📁 Projects</h2>
+        <h2 class="text-lg font-bold text-mes-ink mb-4">Projects</h2>
 
         <form hx-post="/api/admin/project" hx-target="#project-list" hx-swap="beforeend"
               hx-on::after-request="var box=document.getElementById('project-error'); if(event.detail.successful){this.reset(); box.classList.add('hidden'); box.textContent='';} else {box.textContent=(event.detail.xhr&&event.detail.xhr.responseText)?event.detail.xhr.responseText:'Could not add project — please try again.'; box.classList.remove('hidden');}"
@@ -47,7 +49,7 @@
 
     <!-- Workers -->
     <div class="bg-white rounded-xl p-5 shadow-sm">
-        <h2 class="text-lg font-bold text-mes-ink mb-4">👷 Workers</h2>
+        <h2 class="text-lg font-bold text-mes-ink mb-4">Workers</h2>
 
         <form hx-post="/api/admin/worker" hx-target="#worker-list" hx-swap="beforeend"
               hx-on::after-request="if(event.detail.successful) this.reset()"

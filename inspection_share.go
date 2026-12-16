@@ -68,7 +68,7 @@ func renderShareItemHTML(item InspectionChecklistItem, photos []InspectionPhoto)
 			statusHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-red-700 bg-red-100 rounded-full">✗ Fail</span>`
 			borderClass = "border-red-200 bg-red-50/30"
 		case ItemStatusNeedsAttention:
-			statusHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-amber-700 bg-amber-100 rounded-full">⚠ Attention</span>`
+			statusHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-amber-700 bg-amber-100 rounded-full">Attention</span>`
 			borderClass = "border-amber-200 bg-amber-50/30"
 		case ItemStatusNA:
 			statusHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-gray-600 bg-gray-100 rounded-full">N/A</span>`

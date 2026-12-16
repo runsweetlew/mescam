@@ -39,9 +39,9 @@
             <div class="h-2 rounded-full bg-mes-primary" style="width: {{.Stats.ProgressPct}}%"></div>
         </div>
         <div class="flex gap-3 mt-1.5 text-[11px]">
-            <span class="text-green-600">✓ {{.Stats.Passed}} pass</span>
-            <span class="text-red-600">✗ {{.Stats.Failed}} fail</span>
-            <span class="text-amber-600">⚠ {{.Stats.NeedsAttention}} attention</span>
+            <span class="text-green-600">{{.Stats.Passed}} pass</span>
+            <span class="text-red-600">{{.Stats.Failed}} fail</span>
+            <span class="text-amber-600">{{.Stats.NeedsAttention}} attention</span>
         </div>
     </div>
 </div>

@@ -1,5 +1,5 @@
 {{define "title"}}{{.Template.Name}} — Inspection Template — MESCam{{end}}
-{{define "header_right"}}<a href="/admin/inspections" class="text-mes-mist hover:text-white transition-colors">← Templates</a>{{end}}
+{{define "header_left"}}<a href="/admin/inspections" class="flex items-center gap-1 -ml-1.5 text-white no-underline text-[16px]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Templates</a>{{end}}{{define "tab"}}admin{{end}}
 
 {{define "content"}}
 <div class="max-w-4xl mx-auto p-4 space-y-6">
@@ -12,7 +12,7 @@
     <!-- Categories & Items -->
     <div class="space-y-4">
         <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-mes-ink">📋 Categories & Checklist Items</h2>
+            <h2 class="text-base font-bold text-mes-ink">Categories and checklist items</h2>
             <span class="text-xs text-gray-400">Drag to reorder (coming soon)</span>
         </div>
 

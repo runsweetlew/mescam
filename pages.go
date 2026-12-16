@@ -119,6 +119,7 @@ func (a *App) HomePage(c echo.Context) error {
 		"Templates":      templates,
 		"ProjectData":    summaries,
 		"InspectionData": inspections,
+		"InspectionListHTML": template.HTML(renderInspectionRows(inspections, false)),
 		"Properties":     properties,
 	})
 }

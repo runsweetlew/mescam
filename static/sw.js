@@ -8,7 +8,7 @@
  * - Background Sync API for inspection data + photo uploads
  */
 
-const SW_VERSION = '2.6.0';
+const SW_VERSION = '2.7.0';
 const CACHE_NAME = `mescam-v${SW_VERSION}`;
 
 // App shell — precached on install. upload.js carries an explicit version
@@ -19,9 +19,9 @@ const PRECACHE_URLS = [
     '/',
     '/static/js/tailwind.js',
     '/static/js/htmx.min.js',
-    '/static/js/upload.js?v=9',
-    '/static/js/inspection-offline.js?v=2',
-    '/static/js/inspection_sync.js?v=2',
+    '/static/js/upload.js?v=10',
+    '/static/js/inspection-offline.js?v=3',
+    '/static/js/inspection_sync.js?v=3',
     '/static/img/mars-logo-white.png',
     '/static/img/mes-icon-192.png',
     '/static/img/icon-512.png',

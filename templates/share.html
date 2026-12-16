@@ -36,14 +36,13 @@
                      alt="{{deref .Caption}}" loading="lazy"
                      class="w-full h-full object-cover">
                 {{if .Tag}}
-                <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold text-white uppercase
-                    {{if eq (deref .Tag) "before"}}bg-cyan-500{{end}}
-                    {{if eq (deref .Tag) "after"}}bg-green-500{{end}}
-                    {{if eq (deref .Tag) "issue"}}bg-red-500{{end}}
-                    {{if eq (deref .Tag) "progress"}}bg-mes-primary{{end}}
-                ">{{deref .Tag}}</span>
+                <span class="absolute top-1.5 left-1.5 px-[7px] py-[2px] rounded-[6px] text-[11px] font-medium capitalize
+                    {{if eq (deref .Tag) "before"}}bg-[#DCE8EC] text-mes-ink{{end}}
+                    {{if eq (deref .Tag) "after"}}bg-[#DFEDD2] text-[#2F6A43]{{end}}
+                    {{if eq (deref .Tag) "issue"}}bg-[#F6E4DE] text-[#9C4B32]{{end}}
+                    {{if eq (deref .Tag) "progress"}}bg-white text-mes-ink{{end}}">{{deref .Tag}}</span>
                 {{end}}
-                <div class="absolute bottom-0 inset-x-0 px-2 py-1.5 bg-gradient-to-t from-black/70 to-transparent text-white text-[11px] font-semibold hidden sm:block">
+                <div class="absolute bottom-0 inset-x-0 px-2 py-1.5 bg-gradient-to-t from-[rgba(20,16,12,.7)] to-transparent text-white text-[11px] font-semibold hidden sm:block">
                     {{.DisplayName}}
                 </div>
             </div>
@@ -53,7 +52,7 @@
     {{end}}
     {{else}}
     <div class="text-center py-12 text-gray-500">
-        <div class="text-5xl mb-2">📷</div>
+        <div class="flex justify-center mb-2 text-gray-400"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
         <p class="text-base">No photos in this project yet.</p>
     </div>
     {{end}}

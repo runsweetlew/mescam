@@ -1,11 +1,11 @@
 {{define "title"}}New Inspection — MESCam{{end}}
 
-{{define "header_right"}}<a href="/?tab=inspections" class="text-mes-mist hover:text-white transition-colors">← Back</a>{{end}}
+{{define "header_left"}}<a href="/?tab=inspections" class="flex items-center gap-1 -ml-1.5 text-white no-underline text-[16px]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Cancel</a>{{end}}
 
 {{define "content"}}
 <!-- Step indicator -->
-<div class="bg-white border-b border-gray-200 px-4 py-3">
-    <div class="flex items-center gap-2 text-sm">
+<div class="bg-mes-bg border-b border-mes-line px-[22px] py-3">
+    <div class="max-w-3xl mx-auto flex items-center gap-2 text-[13px]">
         <span id="step-indicator-template" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-mes-primary text-white text-xs font-bold">1</span>
         <span id="step-label-template" class="font-semibold text-mes-ink">Choose Template</span>
         <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -18,14 +18,14 @@
 </div>
 
 <!-- Step 1: Template Selection -->
-<div id="step-template" class="px-4 py-5">
-    <h2 class="text-lg font-bold text-mes-ink mb-1">What type of inspection?</h2>
-    <p class="text-sm text-gray-500 mb-4">Choose a template or start blank</p>
+<div id="step-template" class="max-w-3xl mx-auto px-[22px] py-6">
+    <h2 class="text-[28px] leading-[1.08] tracking-[-0.03em] font-medium text-mes-ink mb-1">Choose a checklist</h2>
+    <p class="text-sm text-gray-500 mb-4">Or start blank with photos only.</p>
 
     <!-- Blank inspection option -->
     <button onclick="selectTemplate(0, 'Blank Inspection')"
             id="template-card-0"
-            class="w-full text-left bg-white border-2 border-dashed border-gray-300 rounded-xl p-4 mb-3 hover:border-mes-primary hover:bg-mes-primary/5 transition-all active:scale-[0.98]">
+            class="w-full text-left bg-white border border-dashed border-gray-300 rounded-[10px] p-4 mb-3">
         <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -33,8 +33,8 @@
                 </svg>
             </div>
             <div class="flex-1 min-w-0">
-                <div class="font-semibold text-mes-ink">Blank Inspection</div>
-                <div class="text-xs text-gray-400">No checklist — just photos and notes</div>
+                <div class="font-medium text-mes-ink">Blank inspection</div>
+                <div class="text-xs text-gray-400">No checklist. Photos and notes only.</div>
             </div>
             <svg class="w-5 h-5 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </div>
@@ -47,10 +47,10 @@
         <div>
             <button onclick="previewTemplate({{.ID}}, '{{.Name}}')"
                     id="template-card-{{.ID}}"
-                    class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-mes-primary hover:shadow-md transition-all active:scale-[0.98]">
+                    class="w-full text-left bg-white border border-mes-line rounded-[10px] p-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-lg bg-mes-primary/10 flex items-center justify-center flex-shrink-0">
-                        <svg class="w-6 h-6 text-mes-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-11 h-11 rounded-[8px] bg-mes-field flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                         </svg>
                     </div>
@@ -93,20 +93,20 @@
 </div>
 
 <!-- Step 2: Property Selection (loaded via HTMX) -->
-<div id="step-property" class="px-4 py-5 hidden">
+<div id="step-property" class="max-w-3xl mx-auto px-[22px] py-6 hidden">
     <div class="flex items-center justify-between mb-4">
         <div>
-            <h2 class="text-lg font-bold text-mes-ink mb-1">Select a project</h2>
+            <h2 class="text-[28px] leading-[1.08] tracking-[-0.03em] font-medium text-mes-ink mb-1">Choose a project</h2>
             <p class="text-sm text-gray-500">Using: <span id="selected-template-label" class="font-medium text-mes-ink"></span></p>
         </div>
-        <button onclick="goBackToTemplates()" class="text-sm text-mes-primary font-semibold hover:underline">Change</button>
+        <button onclick="goBackToTemplates()" class="text-[15px] text-mes-ink font-medium underline underline-offset-4">Change</button>
     </div>
 
     <!-- Property search -->
     <div class="relative mb-4">
         <input type="text" id="property-search"
                placeholder="Search projects..."
-               class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary"
+               class="w-full pl-10 pr-4 py-3 border-2 rounded-[7px]"
                hx-get="/api/inspections/properties/search"
                hx-trigger="input changed delay:300ms, search"
                hx-target="#property-list"
@@ -133,18 +133,18 @@
                     <div class="text-sm font-semibold text-mes-ink" id="selected-property-label"></div>
                     <div class="text-xs text-gray-400" id="selected-property-addr"></div>
                 </div>
-                <button onclick="clearPropertySelection()" class="text-xs text-mes-primary font-semibold hover:underline">Change</button>
+                <button onclick="clearPropertySelection()" class="text-[14px] text-mes-ink font-medium underline underline-offset-4">Change</button>
             </div>
 
             <select id="unit-dropdown" hidden
                     onchange="onUnitSelected()"
-                    class="w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary appearance-none"
+                    class="w-full px-3 py-3 border-2 rounded-[7px] appearance-none"
                     style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%239ca3af%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z%22 clip-rule=%22evenodd%22/%3E%3C/svg%3E'); background-position: right 0.75rem center; background-repeat: no-repeat; background-size: 1.25rem;">
                 <option value="">Loading units...</option>
             </select>
 
             <button onclick="confirmPropertyAndUnit()"
-                    class="w-full mt-3 py-3 bg-mes-primary hover:bg-mes-hover text-white font-semibold text-sm rounded-xl transition-colors active:scale-[0.98] flex items-center justify-center gap-2">
+                    class="w-full mt-3 py-[15px] bg-mes-ink text-white font-medium text-[16px] rounded-lg flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 Continue
             </button>
@@ -153,10 +153,10 @@
 </div>
 
 <!-- Step 3: Confirm & Start (loaded via HTMX) -->
-<div id="step-start" class="px-4 py-5 hidden">
+<div id="step-start" class="max-w-3xl mx-auto px-[22px] py-6 hidden">
     <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-mes-ink">Ready to inspect</h2>
-        <button onclick="goBackToProperty()" class="text-sm text-mes-primary font-semibold hover:underline">Change project</button>
+        <h2 class="text-[28px] leading-[1.08] tracking-[-0.03em] font-medium text-mes-ink">Ready to inspect</h2>
+        <button onclick="goBackToProperty()" class="text-[15px] text-mes-ink font-medium underline underline-offset-4">Change project</button>
     </div>
 
     <!-- Summary card -->
@@ -190,8 +190,8 @@
     <!-- Optional notes -->
     <div class="mb-6">
         <label class="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
-        <textarea id="inspection-notes" rows="2" placeholder="e.g. Initial site walk with facility manager, pre-energization walk"
-                  class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary resize-none"></textarea>
+        <textarea id="inspection-notes" rows="2" placeholder="Optional"
+                  class="w-full px-3.5 py-3 border-2 rounded-[7px] resize-none"></textarea>
     </div>
 
     <!-- Start button -->
@@ -210,7 +210,7 @@
         <input type="hidden" name="notes" id="form-notes">
 
         <button type="submit"
-                class="w-full py-4 bg-mes-primary hover:bg-mes-hover text-white font-bold text-lg rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 active:scale-[0.98]">
+                class="w-full py-[16px] bg-mes-rust text-white font-medium text-[17px] rounded-lg flex items-center justify-center gap-2">
             <svg id="start-spinner" class="htmx-indicator w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -226,7 +226,7 @@
 {{end}}
 
 {{define "inspection_new_scripts"}}
-<script src="/static/js/inspection-offline.js?v=2"></script>
+<script src="/static/js/inspection-offline.js?v=3"></script>
 <script>
 // State
 var inspState = {

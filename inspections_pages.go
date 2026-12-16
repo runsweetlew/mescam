@@ -135,7 +135,7 @@ func (a *App) SearchPropertiesHTML(c echo.Context) error {
 		<button type="button" onclick="selectProperty(%d, '%s', 0, 0, '%s')"
 				class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 hover:border-mes-primary transition-all active:scale-[0.98]">
 			<div class="flex items-center gap-3">
-				<div class="w-10 h-10 rounded-lg bg-mes-primary/10 flex items-center justify-center flex-shrink-0 text-lg">📁</div>
+				<div class="w-10 h-10 rounded-[8px] bg-mes-field text-gray-500 flex items-center justify-center flex-shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></div>
 				<div class="flex-1 min-w-0">
 					<div class="font-semibold text-mes-ink text-sm">%s</div>
 					<div class="text-xs text-gray-400">%s</div>
@@ -252,80 +252,59 @@ func (a *App) FilterInspectionsHTML(c echo.Context) error {
 		}
 	}
 
-	// Render the inspection list HTML
+	filteredByProject := propertyID != "" && propertyID != "all"
+	return c.HTML(http.StatusOK, renderInspectionRows(filtered, filteredByProject))
+}
+
+// renderInspectionRows is the Recent inspections list on the home screen
+// (also returned by the project filter), in MARS list style.
+func renderInspectionRows(list []InspectionSummary, filteredByProject bool) string {
 	var sb strings.Builder
-
-	if len(filtered) == 0 {
-		sb.WriteString(`<div class="text-center py-12 text-gray-500">`)
-		sb.WriteString(`<div class="text-4xl mb-3">📋</div>`)
-		if propertyID != "" && propertyID != "all" {
-			sb.WriteString(`<p class="text-sm">No inspections for this property yet.</p>`)
-		} else {
-			sb.WriteString(`<p class="text-lg">No inspections yet.</p>`)
-			sb.WriteString(`<p class="mt-2 text-sm">Start a new inspection to get going.</p>`)
+	if len(list) == 0 {
+		msg := "Pick a checklist above to start one."
+		if filteredByProject {
+			msg = "No inspections on this project yet."
 		}
-		sb.WriteString(`</div>`)
-		return c.HTML(http.StatusOK, sb.String())
+		sb.WriteString(`<div class="bg-white border border-mes-line rounded-[10px] px-6 py-10 text-center"><div class="text-[16px] font-medium text-mes-ink">No inspections yet</div><p class="mt-1 text-[13px] text-gray-500">` + msg + `</p></div>`)
+		return sb.String()
 	}
-
-	sb.WriteString(`<div class="divide-y divide-gray-200">`)
-	for _, insp := range filtered {
-		// Status icon classes and SVG
-		var statusBgClass, statusSVG string
-		switch insp.Status {
-		case "completed":
-			statusBgClass = "bg-green-100 text-green-600"
-			statusSVG = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
-		case "in_progress":
-			statusBgClass = "bg-yellow-100 text-yellow-600"
-			statusSVG = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
-		default:
-			statusBgClass = "bg-gray-100 text-gray-400"
-			statusSVG = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>`
-		}
-
-		progressBarClass := "bg-mes-primary"
+	sb.WriteString(`<div class="bg-white border border-mes-line rounded-[10px] overflow-hidden">`)
+	for i, insp := range list {
+		pill := `<span class="px-[9px] py-[3px] rounded-[6px] text-[12px] font-medium bg-mes-field text-mes-ink">In progress</span>`
 		if insp.Status == "completed" {
-			progressBarClass = "bg-green-500"
+			pill = `<span class="px-[9px] py-[3px] rounded-[6px] text-[12px] font-medium bg-[#DFEDD2] text-[#2F6A43]">Complete</span>`
 		}
-
+		border := ""
+		if i > 0 {
+			border = "border-t border-mes-line"
+		}
+		by := ""
+		if insp.InspectorName != "" {
+			by = " · " + escapeHTML(insp.InspectorName)
+		}
+		bar := "bg-mes-ink"
+		if insp.Status == "completed" {
+			bar = "bg-[#4EA36B]"
+		}
 		sb.WriteString(fmt.Sprintf(`
-		<a href="/inspection/%d" class="flex items-center gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition-colors no-underline text-inherit">
-			<div class="w-14 h-14 min-w-[3.5rem] rounded-lg flex items-center justify-center flex-shrink-0 %s">%s</div>
-			<div class="flex-1 min-w-0">
-				<div class="text-[17px] font-bold text-mes-ink leading-snug">%s</div>
-				<div class="text-sm text-gray-500 leading-snug">%s</div>
-				<div class="text-xs text-gray-400 mt-0.5">%s%s</div>
-			</div>
-			<div class="flex-shrink-0 text-center w-16">
-				<div class="text-[11px] text-gray-500 uppercase tracking-wide">Done</div>
-				<div class="text-lg font-bold text-mes-ink">%d/%d</div>
-				<div class="w-full bg-gray-200 rounded-full h-1.5 mt-1">
-					<div class="h-1.5 rounded-full %s" style="width: %d%%"></div>
-				</div>
-			</div>
-			<div class="flex-shrink-0 text-gray-300">
-				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-			</div>
-		</a>`,
-			insp.ID,
-			statusBgClass, statusSVG,
-			escapeHTML(insp.PropertyName),
-			escapeHTML(insp.TemplateName),
-			func() string {
-				if insp.InspectorName != "" {
-					return "by " + escapeHTML(insp.InspectorName) + " · "
-				}
-				return ""
-			}(),
-			escapeHTML(insp.StatusLabel),
-			insp.CompletedCount, insp.TotalCount,
-			progressBarClass, insp.ProgressPct,
-		))
+<a href="/inspection/%d" class="tap block px-4 no-underline text-inherit">
+  <div class="py-[15px] %s">
+    <div class="flex items-start gap-3">
+      <div class="flex-1 min-w-0">
+        <div class="text-[16px] leading-[1.3] font-medium text-mes-ink truncate">%s</div>
+        <div class="text-[13px] text-gray-500 truncate">%s%s</div>
+      </div>
+      %s
+    </div>
+    <div class="flex items-center gap-3 mt-2.5">
+      <div class="flex-1 h-[5px] rounded-full bg-mes-line overflow-hidden"><div class="h-full rounded-full %s" style="width:%d%%"></div></div>
+      <div class="text-[12px] text-gray-500 tabular">%d/%d</div>
+    </div>
+  </div>
+</a>`, insp.ID, border, escapeHTML(insp.PropertyName), escapeHTML(insp.TemplateName), by, pill, bar, insp.ProgressPct, insp.CompletedCount, insp.TotalCount))
 	}
 	sb.WriteString(`</div>`)
-
-	return c.HTML(http.StatusOK, sb.String())
+	return sb.String()
 }
 
 // escapeHTML does minimal HTML entity escaping for text content.
