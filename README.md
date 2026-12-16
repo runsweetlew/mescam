@@ -31,7 +31,21 @@ go run .
 docker compose up --build
 ```
 
-## Deployment
+## Deploy it yourself
+
+Everything runs from one compose file: the app and its own Postgres. You need a server with Docker and an HTTPS address.
+
+```bash
+git clone https://github.com/runsweetlew/mescam.git && cd mescam
+cp .env.example .env          # set BASE_URL, POSTGRES_PASSWORD, ADMIN_PASSWORD
+docker compose -f docker-compose.selfhost.yml up -d --build
+```
+
+Then point HTTPS at port 4010 (load balancer, reverse proxy or tunnel). Phones only allow the camera, location and home-screen install over HTTPS. Tables, the EPC checklists and the default settings are created on first start. Photos live in the `photos` volume and data in `pgdata`: back up both.
+
+To update: `git pull && docker compose -f docker-compose.selfhost.yml up -d --build`.
+
+## Demo deployment
 
 Hosted on BASTIAT at https://mescam.lewbutler.com (Docker, own Postgres, dedicated Cloudflare tunnel).
 
@@ -131,6 +145,9 @@ All configuration is via environment variables:
 | `BASE_URL` | `https://mescam.lewbutler.com` | Public URL (for QR codes and share links) |
 | `MAX_UPLOAD_MB` | `50` | Maximum upload size per file |
 | `PORT` | `4010` | HTTP server port |
+| `ADMIN_PASSWORD` | (none) | Password for `/admin`. Admin stays closed if unset |
+| `GOOGLE_MAPS_API_KEY` | (none) | Google satellite imagery on the photo map (optional) |
+| `MAPBOX_TOKEN` | (none) | Mapbox satellite imagery if no Google key (optional) |
 
 Tables are created automatically on first run.
 

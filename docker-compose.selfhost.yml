@@ -1,0 +1,45 @@
+# Self-hosted MESCam: the app plus its own Postgres, nothing else required.
+# 1. cp .env.example .env   and fill in the values
+# 2. docker compose -f docker-compose.selfhost.yml up -d --build
+# 3. Put HTTPS in front of port ${MESCAM_PORT:-4010} (load balancer, reverse proxy or tunnel).
+#    HTTPS is required: phones only allow camera, location and home-screen install on HTTPS.
+services:
+  mescam:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${MESCAM_BIND:-127.0.0.1}:${MESCAM_PORT:-4010}:4010"
+    environment:
+      - DATABASE_URL=postgres://mescam:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/mescam?sslmode=disable
+      - STORAGE_PATH=/data/photos
+      - THUMB_PATH=/data/thumbs
+      - BASE_URL=${BASE_URL:?set BASE_URL in .env}
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-50}
+      - PORT=4010
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      - MAPBOX_TOKEN=${MAPBOX_TOKEN:-}
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
+    volumes:
+      - photos:/data
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=mescam
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=mescam
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mescam -d mescam"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  photos:
+  pgdata:
