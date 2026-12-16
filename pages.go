@@ -145,7 +145,17 @@ func (a *App) ProjectPage(c echo.Context) error {
 	dayGroups := groupPhotosByDay(photos)
 	photosJSON := makeLightboxData(photos, slug)
 
+	templates, _ := a.db.ListActiveInspectionTemplates(ctx)
+	var projInspections []InspectionSummary
+	for _, s := range a.listInspectionSummaries(ctx) {
+		if s.PropertyID == project.ID {
+			projInspections = append(projInspections, s)
+		}
+	}
+
 	return c.Render(http.StatusOK, "project", map[string]interface{}{
+		"Templates":   templates,
+		"Inspections": projInspections,
 		"Project":    project,
 		"Workers":    workers,
 		"Photos":     photos,

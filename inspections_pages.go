@@ -82,8 +82,20 @@ func (a *App) NewInspectionPage(c echo.Context) error {
 		templates = nil
 	}
 
+	var pre map[string]interface{}
+	if pid, err := strconv.Atoi(c.QueryParam("project")); err == nil && pid > 0 {
+		if p, err := a.db.GetProjectByID(ctx, pid); err == nil && p != nil && p.Active {
+			addr := ""
+			if p.Address != nil {
+				addr = *p.Address
+			}
+			pre = map[string]interface{}{"ID": p.ID, "Name": p.Name, "Address": addr}
+		}
+	}
+
 	return c.Render(http.StatusOK, "inspection_new", map[string]interface{}{
-		"Templates": templates,
+		"Templates":  templates,
+		"PreProject": pre,
 	})
 }
 

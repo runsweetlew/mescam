@@ -2,6 +2,47 @@
 {{define "header_right"}}<span class="text-sm font-semibold text-white truncate max-w-[180px] sm:max-w-none">{{.Project.Name}}</span>{{end}}
 
 {{define "content"}}
+<!-- Inspections for this project -->
+<div class="bg-white rounded-xl mx-4 mt-4 p-5 shadow-sm">
+    <div class="flex items-center justify-between mb-1">
+        <h2 class="text-lg font-bold text-mes-ink">📋 Inspections</h2>
+        <a href="/p/{{.Project.Slug}}/map" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 no-underline">🗺 Photo map</a>
+    </div>
+    {{if .Inspections}}
+    <div class="divide-y divide-gray-100 mb-4">
+        {{range .Inspections}}
+        <div class="flex items-center gap-3 py-2.5">
+            <a href="/inspection/{{.ID}}" class="flex-1 min-w-0 no-underline text-inherit">
+                <div class="text-sm font-semibold text-mes-ink truncate">{{.TemplateName}}</div>
+                <div class="text-xs text-gray-500">{{.StatusLabel}} · {{.CompletedCount}}/{{.TotalCount}} items{{if .InspectorName}} · {{.InspectorName}}{{end}}</div>
+            </a>
+            <a href="/inspection/{{.ID}}/print" target="_blank" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 no-underline">Report</a>
+            <a href="/inspection/{{.ID}}" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-mes-ink text-white hover:bg-mes-hover no-underline">Open</a>
+        </div>
+        {{end}}
+    </div>
+    {{else}}
+    <p class="text-sm text-gray-500 mb-3">No inspections on this project yet.</p>
+    {{end}}
+    {{if .Templates}}
+    <details {{if not .Inspections}}open{{end}}>
+        <summary class="list-none cursor-pointer w-full py-3 rounded-lg bg-mes-ink text-white text-sm font-semibold text-center hover:bg-mes-hover">+ Start an inspection</summary>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+            {{$pid := .Project.ID}}
+            {{range .Templates}}
+            <a href="/inspections/new?template={{.ID}}&project={{$pid}}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-gray-200 hover:border-mes-ink transition-colors no-underline text-inherit">
+                <div class="flex-1 min-w-0">
+                    <div class="text-sm font-semibold text-mes-ink truncate">{{.Name}}</div>
+                    <div class="text-xs text-gray-500">{{.ItemCount}} items</div>
+                </div>
+                <svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+            {{end}}
+        </div>
+    </details>
+    {{end}}
+</div>
 <!-- Upload Section -->
 <div class="bg-white rounded-xl mx-4 mt-4 p-5 shadow-sm">
     <h2 class="text-lg font-bold text-mes-ink mb-4">📸 Upload Photos</h2>

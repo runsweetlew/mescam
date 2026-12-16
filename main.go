@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -44,6 +45,10 @@ type App struct {
 	posDB      *POSDB
 	thumbs     *ThumbQueue
 }
+
+// AppVersion is shown in the header so anyone can confirm which build they
+// are on. Bump on every deploy (together with SW_VERSION in static/sw.js).
+const AppVersion = "1.4"
 
 func loadConfig() Config {
 	port := 4010
@@ -99,6 +104,7 @@ func (a *App) registerRoutes(e *echo.Echo) {
 	// Pages
 	e.GET("/", a.HomePage)
 	e.GET("/p/:slug", a.ProjectPage)
+	e.GET("/p/:slug/map", a.ProjectMapPage)
 	e.GET("/share/:slug", a.SharePage)
 	e.GET("/admin/login", a.AdminLoginPage)
 	e.POST("/admin/login", a.AdminLoginSubmit)
@@ -144,6 +150,7 @@ func (a *App) registerRoutes(e *echo.Echo) {
 	e.GET("/inspections/new", a.NewInspectionPage)
 	e.GET("/inspection/:id", a.InspectionConductPage)
 	e.GET("/inspection/:id/print", a.PrintInspectionPage)
+	e.GET("/inspection/:id/map", a.InspectionMapPage)
 	e.GET("/share/inspection/:token", a.ShareInspectionPage)
 
 	// Inspection Conduct API (HTMX — checklist status updates)
@@ -299,6 +306,16 @@ func main() {
 	}))
 	e.Use(middleware.Recover())
 	e.Use(app.adminGate)
+	// Pages must never be served stale from a browser/proxy cache.
+	e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c echo.Context) error {
+			p := c.Request().URL.Path
+			if !strings.HasPrefix(p, "/static/") && !strings.HasPrefix(p, "/media/") && !strings.HasPrefix(p, "/api/inspections/photos/") {
+				c.Response().Header().Set("Cache-Control", "no-cache, must-revalidate")
+			}
+			return next(c)
+		}
+	})
 	e.Use(middleware.BodyLimit(fmt.Sprintf("%dM", cfg.MaxUploadMB)))
 
 	e.Static("/static", "static")

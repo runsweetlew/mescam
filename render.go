@@ -69,6 +69,7 @@ func NewRenderer() *Renderer {
 			}
 			return strings.ToUpper(result)
 		},
+		"appVersion": func() string { return AppVersion },
 		"safeHTML": func(s string) template.HTML {
 			return template.HTML(s)
 		},

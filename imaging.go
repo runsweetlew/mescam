@@ -54,7 +54,7 @@ func ExtractEXIF(data []byte) EXIFData {
 	}
 
 	// GPS
-	if lat, lng, err := x.LatLong(); err == nil {
+	if lat, lng, err := x.LatLong(); err == nil && validGeo(&lat, &lng) {
 		result.Lat = &lat
 		result.Lng = &lng
 	}

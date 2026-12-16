@@ -84,6 +84,9 @@ func (a *App) storeUploadedPhoto(c echo.Context, project *Project, file *multipa
 		return nil, http.StatusBadRequest, "invalid image"
 	}
 
+	if processed != nil {
+		fillGeoFromForm(c, &processed.EXIF)
+	}
 	uniqueName := uuid.New().String()[:32] + ext
 	dateDir := time.Now().Format("2006/01/02")
 	photoPath := filepath.Join(a.config.StoragePath, project.Slug, dateDir, uniqueName)

@@ -220,16 +220,6 @@ func siteWalkTemplate(name, desc string, wantPV, wantBESS bool) seedTemplateData
 		}
 	}
 	t.Categories = append(t.Categories,
-		seedCategoryData{Name: "Ask while you walk", Items: []seedItemData{
-			{Label: "Roof", Description: "How old is it? Any warranty? Planned replacement? Record the answer in notes."},
-			{Label: "Ownership", Description: "Own or lease? If leased, who approves roof and site work?"},
-			{Label: "Loads", Description: "New equipment, EV fleet or electrification coming?"},
-			{Label: "Outages", Description: "How often does power go out? What has to stay on?"},
-			{Label: "Rate", Description: "Which utility rate are you on? Demand charges?"},
-			{Label: "History", Description: "Any recent electrical upgrades or studies?"},
-			{Label: "Access", Description: "Who holds keys to the electrical room and roof?"},
-			{Label: "Hours", Description: "When does the site run? When is it safe to shut down?"},
-		}},
 		seedCategoryData{Name: "Before you leave the lot", Items: []seedItemData{
 			{Label: "Every nameplate readable at full zoom", Description: "Zoom into each one on the phone. If you can't read it, engineering can't either."},
 			{Label: "Meter display: every screen captured"},
@@ -238,8 +228,6 @@ func siteWalkTemplate(name, desc string, wantPV, wantBESS bool) seedTemplateData
 			{Label: "Roof from all four corners (solar)"},
 			{Label: "A tape measure in every distance shot"},
 			{Label: "Narrated walk-through video", Description: "Thirty seconds walking the electrical room and the equipment spot, talking through what you see.", RequirePhoto: true},
-			{Label: "Facility contact: name, title, cell, best time", Description: "Record in notes."},
-			{Label: "Open questions written down", Description: "Record in notes before you drive off."},
 		}},
 	)
 	return t

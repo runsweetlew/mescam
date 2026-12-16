@@ -88,6 +88,9 @@ func (a *App) UploadInspectionItemPhoto(c echo.Context) error {
 	}
 
 	// Generate unique filename and date-based directory
+	if processed != nil {
+		fillGeoFromForm(c, &processed.EXIF)
+	}
 	uniqueName := uuid.New().String()[:32] + ext
 	dateDir := time.Now().Format("2006/01/02")
 	slug := "inspections"
@@ -253,6 +256,9 @@ func (a *App) UploadInspectionPhoto(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid image"})
 	}
 
+	if processed != nil {
+		fillGeoFromForm(c, &processed.EXIF)
+	}
 	uniqueName := uuid.New().String()[:32] + ext
 	dateDir := time.Now().Format("2006/01/02")
 	slug := "inspections"
@@ -569,6 +575,9 @@ func (a *App) UploadInspectionItemPhotoHTMX(c echo.Context) error {
 		return c.HTML(http.StatusOK, renderPhotoGalleryHTML(inspectionID, itemID, photos))
 	}
 
+	if processed != nil {
+		fillGeoFromForm(c, &processed.EXIF)
+	}
 	uniqueName := uuid.New().String()[:32] + ext
 	dateDir := time.Now().Format("2006/01/02")
 
@@ -961,6 +970,9 @@ func (a *App) UploadAdhocItemPhotoHTMX(c echo.Context) error {
 	// Process image (orient, thumbnail, EXIF)
 	processed, _ := ProcessUpload(data)
 
+	if processed != nil {
+		fillGeoFromForm(c, &processed.EXIF)
+	}
 	uniqueName := uuid.New().String()[:32] + ext
 	dateDir := time.Now().Format("2006/01/02")
 

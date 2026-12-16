@@ -89,7 +89,7 @@
     <!-- Header -->
     <header class="bg-mes-ink text-white px-4 py-3 flex items-center gap-3 sticky top-0 z-50">
         <a href="/"><img src="/static/img/mars-logo-white.png" alt="MARS Energy Solutions" class="h-8 w-auto"></a>
-        <a href="/" class="text-lg font-medium tracking-tight text-white no-underline hover:text-mes-mist border-l border-white/20 pl-3">MESCam</a>
+        <a href="/" class="text-lg font-medium tracking-tight text-white no-underline hover:text-mes-mist border-l border-white/20 pl-3">MESCam <span class="text-[11px] font-normal text-white/40 align-middle">v{{appVersion}}</span></a>
         <div class="ml-auto flex items-center gap-2">
             <!-- Online/offline status dot + sync queue badge -->
             <div class="relative" id="sync-status-wrapper" title="Online">
@@ -304,12 +304,53 @@
     <script>
     // Register service worker for Background Sync API support
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').then(function(reg) {
+        // When a new version deploys, the new service worker takes over; reload once so
+        // the page is never left running old HTML/JS.
+        var hadController = !!navigator.serviceWorker.controller;
+        var reloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (hadController && !reloaded) { reloaded = true; window.location.reload(); }
+        });
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function(reg) {
+            reg.update();
             console.log('[MESCam] Service worker registered, scope:', reg.scope);
         }).catch(function(err) {
             console.warn('[MESCam] Service worker registration failed:', err.message);
         });
     }
+    </script>
+    <script>
+    // Photo location fallback: phones often strip GPS from photos uploaded in a
+    // browser, so attach the device's current position to every photo upload.
+    // The server only uses it when the photo has no GPS of its own.
+    (function () {
+        if (!('geolocation' in navigator)) return;
+        if (!/^\/(p|inspection|inspections)\//.test(location.pathname)) return;
+        var pos = null, watching = false;
+        function start() {
+            if (watching) return; watching = true;
+            navigator.geolocation.watchPosition(function (p) {
+                pos = { lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() };
+            }, function () { watching = false; }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 });
+        }
+        if (navigator.permissions && navigator.permissions.query) {
+            navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted') start(); }).catch(function () {});
+        }
+        // Ask on the first tap of a photo control, so the prompt makes sense.
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('input[type=file], label, button')) start();
+        }, true);
+        function addGeo(body) {
+            if (!(body instanceof FormData) || !pos || Date.now() - pos.t > 10 * 60 * 1000) return;
+            if (!(body.has('file') || body.has('photo') || body.has('files')) || body.has('lat')) return;
+            body.append('lat', String(pos.lat)); body.append('lng', String(pos.lng));
+        }
+        var of = window.fetch;
+        window.fetch = function (input, init) { if (init && init.body) addGeo(init.body); return of.apply(this, arguments); };
+        var os = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) { addGeo(body); return os.apply(this, arguments); };
+        window.mescamGeo = function () { return pos; };
+    })();
     </script>
 </body>
 </html>

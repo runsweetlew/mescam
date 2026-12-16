@@ -541,6 +541,15 @@ document.addEventListener('inspector-cleared', function() {
     document.getElementById('confirm-inspector-row').classList.add('hidden');
 });
 
+// Deep link from a project page: ?project=ID fills in the project automatically.
+var PRE_PROJECT = {{if .PreProject}}{ id: {{.PreProject.ID}}, name: {{.PreProject.Name}}, addr: {{.PreProject.Address}} }{{else}}null{{end}};
+document.addEventListener('htmx:afterSwap', function(e) {
+    if (!PRE_PROJECT || !e.detail.target || e.detail.target.id !== 'property-list') return;
+    var p = PRE_PROJECT; PRE_PROJECT = null;
+    selectProperty(p.id, p.name, 0, 0, p.addr);
+    confirmPropertyAndUnit();
+});
+
 // Deep link from the home page: /inspections/new?template=ID skips step 1.
 (function preselectTemplate() {
     var tid = parseInt(new URLSearchParams(window.location.search).get('template') || '', 10);

@@ -8,7 +8,7 @@
  * - Background Sync API for inspection data + photo uploads
  */
 
-const SW_VERSION = '2.4.1';
+const SW_VERSION = '2.6.0';
 const CACHE_NAME = `mescam-v${SW_VERSION}`;
 
 // App shell — precached on install. upload.js carries an explicit version
