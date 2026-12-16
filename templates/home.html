@@ -19,6 +19,34 @@
 
 <!-- Projects Tab -->
 <div id="tab-projects" class="tab-panel">
+<div class="px-4 pt-4 pb-3 bg-white border-b border-gray-200">
+    <button type="button" id="new-project-toggle" onclick="document.getElementById('new-project-form').classList.remove('hidden'); this.classList.add('hidden'); document.getElementById('np-name').focus();"
+            class="w-full py-3 rounded-lg border-2 border-dashed border-gray-300 text-sm font-semibold text-mes-ink hover:border-mes-ink transition-colors">
+        + New project
+    </button>
+    <form id="new-project-form" hx-post="/api/projects"
+          hx-on::after-request="if(!event.detail.successful){var e=document.getElementById('np-error'); e.textContent=event.detail.xhr.responseText||'Could not create project'; e.classList.remove('hidden');}"
+          class="hidden space-y-2">
+        <div class="text-base font-semibold text-mes-ink">New project</div>
+        <input id="np-name" name="name" required placeholder="Project name (e.g. Acme Fresno DC)"
+               class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base focus:border-mes-ink focus:outline-none">
+        <div class="grid grid-cols-2 gap-2">
+            <input name="customer" placeholder="Customer (optional)"
+                   class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base focus:border-mes-ink focus:outline-none">
+            <select name="scope" class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-ink focus:outline-none">
+                <option value="">Scope</option><option>PV</option><option>BESS</option><option>PV + BESS</option>
+            </select>
+        </div>
+        <input name="address" placeholder="Address (optional)"
+               class="w-full px-3 py-3 border-2 border-gray-200 rounded-lg text-base focus:border-mes-ink focus:outline-none">
+        <div id="np-error" class="hidden text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2"></div>
+        <div class="flex gap-2">
+            <button type="submit" class="flex-1 py-3 bg-mes-ink text-white rounded-lg font-semibold hover:bg-mes-hover">Create project</button>
+            <button type="button" onclick="this.closest('form').classList.add('hidden'); document.getElementById('new-project-toggle').classList.remove('hidden');"
+                    class="px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm">Cancel</button>
+        </div>
+    </form>
+</div>
 {{if .ProjectData}}
 <div class="divide-y divide-gray-200">
     {{range $ps := .ProjectData}}
@@ -80,13 +108,32 @@
 <div class="text-center py-16 text-gray-500">
     <div class="text-5xl mb-3">📷</div>
     <p class="text-lg">No projects yet.</p>
-    <p class="mt-2 text-sm">Go to <a href="/admin" class="text-mes-primary font-semibold">Admin</a> to create one.</p>
+    <p class="mt-2 text-sm">Tap <span class="font-semibold text-mes-ink">+ New project</span> above to create one.</p>
 </div>
 {{end}}
 </div>
 
 <!-- Inspections Tab -->
 <div id="tab-inspections" class="tab-panel hidden">
+{{if .Templates}}
+<div class="px-4 pt-4 pb-4 bg-white border-b border-gray-200">
+    <div class="text-sm font-medium text-mes-rust mb-1">Start an inspection</div>
+    <div class="text-xs text-gray-500 mb-3">Pick the checklist for where the project is. You choose the project next.</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {{range .Templates}}
+        <a href="/inspections/new?template={{.ID}}"
+           class="flex items-center gap-3 px-3 py-3 rounded-lg border border-gray-200 bg-white hover:border-mes-ink transition-colors no-underline text-inherit">
+            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0 text-base">📋</div>
+            <div class="flex-1 min-w-0">
+                <div class="text-sm font-semibold text-mes-ink truncate">{{.Name}}</div>
+                <div class="text-xs text-gray-500">{{.ItemCount}} items</div>
+            </div>
+            <svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        {{end}}
+    </div>
+</div>
+{{end}}
 <!-- Property Filter Dropdown -->
 {{if or .InspectionData .Properties}}
 <div class="px-4 pt-3 pb-1 bg-white border-b border-gray-100">
@@ -163,7 +210,7 @@
 <div class="text-center py-16 text-gray-500">
     <div class="text-5xl mb-3">📋</div>
     <p class="text-lg">No inspections yet.</p>
-    <p class="mt-2 text-sm">Start a new inspection to get going.</p>
+    <p class="mt-2 text-sm">Pick a checklist above to start one.</p>
 </div>
 {{end}}
 </div><!-- /inspection-list -->

@@ -397,6 +397,48 @@ func (a *App) CreateProject(c echo.Context) error {
 	return renderFragment(c, "project-item", ap)
 }
 
+// POST /api/projects — quick project create from the home page (no admin
+// sign-in). Picks a free slug automatically and redirects to the new project.
+func (a *App) QuickCreateProject(c echo.Context) error {
+	ctx := c.Request().Context()
+	name := strings.TrimSpace(c.FormValue("name"))
+	if name == "" {
+		return c.String(http.StatusBadRequest, "Project name is required.")
+	}
+	base := slugify(name)
+	if base == "" {
+		base = "project"
+	}
+	slug := base
+	for i := 2; i < 200; i++ {
+		if existing, err := a.db.GetProjectBySlug(ctx, slug); err != nil || existing == nil {
+			break
+		}
+		slug = fmt.Sprintf("%s-%d", base, i)
+	}
+	var addrPtr *string
+	if v := strings.TrimSpace(c.FormValue("address")); v != "" {
+		addrPtr = &v
+	}
+	project, err := a.db.CreateProject(ctx, name, slug, addrPtr, nil)
+	if err != nil {
+		log.Printf("quick create project: %v", err)
+		return c.String(http.StatusInternalServerError, "Could not create the project. Try again.")
+	}
+	scope := strings.TrimSpace(c.FormValue("scope"))
+	switch scope {
+	case "PV", "BESS", "PV + BESS":
+	default:
+		scope = ""
+	}
+	d := ProjectDetails{Customer: strings.TrimSpace(c.FormValue("customer")), Scope: scope}
+	if d.Customer != "" || d.Scope != "" {
+		a.db.UpdateProject(ctx, project.ID, project.Name, project.Address, project.Description, d)
+	}
+	c.Response().Header().Set("HX-Redirect", "/p/"+project.Slug)
+	return c.NoContent(http.StatusOK)
+}
+
 // RegisterWorker is called from the project page when a user types a custom name.
 // It finds an existing worker with that name (case-insensitive) or creates a new one,
 // returning the worker ID so the frontend can switch from the free-text input to a real dropdown entry.

@@ -122,6 +122,7 @@ func (a *App) registerRoutes(e *echo.Echo) {
 
 	// Worker self-registration (called from project page when user types a custom name)
 	e.POST("/api/workers/register", a.RegisterWorker)
+	e.POST("/api/projects", a.QuickCreateProject)
 
 	// Capture property/unit picker (reads PropertyOS DB directly)
 	e.GET("/api/capture/properties", a.CaptureProperties)

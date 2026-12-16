@@ -113,7 +113,10 @@ func (a *App) HomePage(c echo.Context) error {
 		}
 	}
 
+	templates, _ := a.db.ListActiveInspectionTemplates(ctx)
+
 	return c.Render(http.StatusOK, "home", map[string]interface{}{
+		"Templates":      templates,
 		"ProjectData":    summaries,
 		"InspectionData": inspections,
 		"Properties":     properties,

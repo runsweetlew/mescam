@@ -540,5 +540,15 @@ document.addEventListener('inspector-cleared', function() {
     document.getElementById('form-inspector-name').value = '';
     document.getElementById('confirm-inspector-row').classList.add('hidden');
 });
+
+// Deep link from the home page: /inspections/new?template=ID skips step 1.
+(function preselectTemplate() {
+    var tid = parseInt(new URLSearchParams(window.location.search).get('template') || '', 10);
+    if (!tid) return;
+    var card = document.getElementById('template-card-' + tid);
+    if (!card) return;
+    var nameEl = card.querySelector('.font-semibold');
+    selectTemplate(tid, nameEl ? nameEl.textContent.trim() : '');
+})();
 </script>
 {{end}}
