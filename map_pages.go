@@ -8,6 +8,7 @@ import (
 	"log"
 	"math"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 
@@ -217,12 +218,30 @@ header .c{font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap}
 {{if eq .Located 0}}<div class="empty"><b>No photo locations yet</b>{{if .Total}}None of these {{.Total}} photos carry a location.{{else}}No photos have been taken yet.{{end}} New photos taken in MESCam with location allowed will appear here.</div>{{end}}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+{{if .GoogleKey}}<script src="https://maps.googleapis.com/maps/api/js?key={{.GoogleKey}}&v=weekly"></script>
+<script src="https://unpkg.com/leaflet.gridlayer.googlemutant@0.14.1/dist/Leaflet.GoogleMutant.js"></script>{{end}}
 <script>
 var PINS = {{.PinsJSON}};
-var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 21, maxNativeZoom: 19, attribution: 'Imagery &copy; Esri'});
-var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 21, maxNativeZoom: 19, attribution: '&copy; OpenStreetMap'});
-var map = L.map('map', {layers: [sat], zoomControl: true}).setView([39.8, -98.6], 4);
-L.control.layers({'Satellite': sat, 'Street': street}, null, {position: 'topright'}).addTo(map);
+var GKEY = {{.GoogleKey}}, MBTOKEN = {{.MapboxToken}};
+var esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 22, maxNativeZoom: 19, attribution: 'Imagery &copy; Esri'});
+var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 22, maxNativeZoom: 19, attribution: '&copy; OpenStreetMap'});
+var base = {}, first;
+if (GKEY && L.gridLayer.googleMutant) {
+  first = L.gridLayer.googleMutant({type: 'satellite', maxZoom: 22});
+  base['Satellite (Google)'] = first;
+  base['Hybrid (Google)'] = L.gridLayer.googleMutant({type: 'hybrid', maxZoom: 22});
+  base['Street (Google)'] = L.gridLayer.googleMutant({type: 'roadmap', maxZoom: 22});
+} else if (MBTOKEN) {
+  first = L.tileLayer('https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=' + MBTOKEN,
+    {tileSize: 512, zoomOffset: -1, maxZoom: 22, maxNativeZoom: 21, attribution: '&copy; Mapbox &copy; Maxar'});
+  base['Satellite (Mapbox)'] = first;
+  base['Satellite (Esri)'] = esri;
+  base['Street'] = street;
+} else {
+  first = esri; base['Satellite'] = esri; base['Street'] = street;
+}
+var map = L.map('map', {layers: [first], zoomControl: true, maxZoom: 22}).setView([39.8, -98.6], 4);
+L.control.layers(base, null, {position: 'topright'}).addTo(map);
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var group = L.markerClusterGroup({maxClusterRadius: 50, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
   iconCreateFunction: function(cl){ var m = cl.getAllChildMarkers()[0];
@@ -247,6 +266,8 @@ func renderPhotoMap(c echo.Context, title, eyebrow, back string, pins []mapPin, 
 		"Title": title, "Eyebrow": eyebrow, "Back": back,
 		"Located": len(pins), "Total": total,
 		"PinsJSON": template.JS(js),
+		"GoogleKey":   os.Getenv("GOOGLE_MAPS_API_KEY"),
+		"MapboxToken": os.Getenv("MAPBOX_TOKEN"),
 	})
 	if err != nil {
 		return err

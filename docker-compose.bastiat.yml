@@ -18,6 +18,8 @@ services:
       - MAX_UPLOAD_MB=50
       - PORT=4010
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - MAPBOX_TOKEN=${MAPBOX_TOKEN:-}
+      - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY:-}
     volumes:
       - mescam-photos:/data
 

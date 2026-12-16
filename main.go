@@ -48,7 +48,7 @@ type App struct {
 
 // AppVersion is shown in the header so anyone can confirm which build they
 // are on. Bump on every deploy (together with SW_VERSION in static/sw.js).
-const AppVersion = "1.4"
+const AppVersion = "1.5"
 
 func loadConfig() Config {
 	port := 4010
