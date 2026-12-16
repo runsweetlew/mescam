@@ -87,7 +87,50 @@ type ProjectSummary struct {
 // Admin view of a project with photo count.
 type AdminProject struct {
 	Project
+	ProjectDetails
 	PhotoCount int
+}
+
+// ProjectDetails are the EPC fields MESCam adds to a project.
+type ProjectDetails struct {
+	Customer       string
+	Scope          string // PV, BESS, PV + BESS
+	SystemSize     string
+	ProjectManager string
+}
+
+// GetProjectDetails loads the EPC detail fields for a project.
+func (db *DB) GetProjectDetails(ctx context.Context, id int) ProjectDetails {
+	var d ProjectDetails
+	db.pool.QueryRow(ctx, `
+		SELECT COALESCE(customer,''), COALESCE(project_scope,''), COALESCE(system_size,''), COALESCE(project_manager,'')
+		FROM projects WHERE id = $1`, id).Scan(&d.Customer, &d.Scope, &d.SystemSize, &d.ProjectManager)
+	return d
+}
+
+// UpdateProject renames a project and edits its details. The slug never
+// changes (photo storage paths and printed QR codes depend on it).
+// Inspections keep a copy of the project name, so they are renamed too.
+func (db *DB) UpdateProject(ctx context.Context, id int, name string, address, description *string, d ProjectDetails) (*Project, error) {
+	nz := func(s string) *string {
+		if s == "" {
+			return nil
+		}
+		return &s
+	}
+	var p Project
+	err := db.pool.QueryRow(ctx, `
+		UPDATE projects SET name = $2, address = $3, description = $4,
+		       customer = $5, project_scope = $6, system_size = $7, project_manager = $8
+		WHERE id = $1
+		RETURNING id, name, slug, address, description, active, created_at
+	`, id, name, address, description, nz(d.Customer), nz(d.Scope), nz(d.SystemSize), nz(d.ProjectManager)).Scan(
+		&p.ID, &p.Name, &p.Slug, &p.Address, &p.Description, &p.Active, &p.CreatedAt)
+	if err != nil {
+		return nil, err
+	}
+	db.pool.Exec(ctx, `UPDATE inspections SET property_name = $2, updated_at = NOW() WHERE property_id = $1`, id, name)
+	return &p, nil
 }
 
 // ─── Database ────────────────────────────────────────────────────
@@ -171,6 +214,10 @@ func (db *DB) CreateTables(ctx context.Context) error {
 	ALTER TABLE photos ADD COLUMN IF NOT EXISTS tenant_id    INTEGER;
 	ALTER TABLE photos ADD COLUMN IF NOT EXISTS tenant_name  VARCHAR(300);
 	ALTER TABLE photos ADD COLUMN IF NOT EXISTS scope        VARCHAR(20);
+	ALTER TABLE projects ADD COLUMN IF NOT EXISTS customer        VARCHAR(300);
+	ALTER TABLE projects ADD COLUMN IF NOT EXISTS project_scope   VARCHAR(20);
+	ALTER TABLE projects ADD COLUMN IF NOT EXISTS system_size     VARCHAR(200);
+	ALTER TABLE projects ADD COLUMN IF NOT EXISTS project_manager VARCHAR(200);
 	CREATE INDEX IF NOT EXISTS idx_photos_building_id     ON photos(building_id);
 	CREATE INDEX IF NOT EXISTS idx_photos_building_unit   ON photos(building_id, unit_id);
 	CREATE INDEX IF NOT EXISTS idx_photos_building_tenant ON photos(building_id, tenant_id);
@@ -687,7 +734,8 @@ func (db *DB) DeletePhoto(ctx context.Context, id int) error {
 func (db *DB) ListAllProjects(ctx context.Context) ([]AdminProject, error) {
 	rows, err := db.pool.Query(ctx, `
 		SELECT p.id, p.name, p.slug, p.address, p.description, p.active, p.created_at,
-		       COALESCE(s.cnt, 0)
+		       COALESCE(s.cnt, 0), COALESCE(p.customer,''), COALESCE(p.project_scope,''),
+		       COALESCE(p.system_size,''), COALESCE(p.project_manager,'')
 		FROM projects p
 		LEFT JOIN (
 			SELECT project_id, COUNT(*) as cnt FROM photos GROUP BY project_id
@@ -705,6 +753,7 @@ func (db *DB) ListAllProjects(ctx context.Context) ([]AdminProject, error) {
 		err := rows.Scan(
 			&ap.ID, &ap.Name, &ap.Slug, &ap.Address, &ap.Description,
 			&ap.Active, &ap.CreatedAt, &ap.PhotoCount,
+			&ap.Customer, &ap.Scope, &ap.SystemSize, &ap.ProjectManager,
 		)
 		if err != nil {
 			return nil, err

@@ -218,8 +218,7 @@
                    hx-trigger="input changed delay:300ms, focus"
                    hx-target="#inspector-dropdown"
                    hx-swap="innerHTML"
-                   hx-params="none"
-                   hx-vals='js:{"q": document.getElementById("inspector-search-input").value}'
+                   name="q"
                    onfocus="document.getElementById('inspector-dropdown').classList.remove('hidden')"
             >
         </div>

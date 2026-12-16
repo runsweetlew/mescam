@@ -16,6 +16,7 @@ const (
 	ItemStatusPass           ItemStatus = "pass"
 	ItemStatusFail           ItemStatus = "fail"
 	ItemStatusNeedsAttention ItemStatus = "needs_attention"
+	ItemStatusNA             ItemStatus = "na" // not present on this site (absence is data)
 )
 
 // ValidItemStatuses lists acceptable values for validation.
@@ -23,6 +24,7 @@ var ValidItemStatuses = map[ItemStatus]bool{
 	ItemStatusPass:           true,
 	ItemStatusFail:           true,
 	ItemStatusNeedsAttention: true,
+	ItemStatusNA:             true,
 }
 
 // Inspection is a live or completed inspection record.
@@ -90,6 +92,7 @@ type InspectionStats struct {
 	Passed         int `json:"passed"`
 	Failed         int `json:"failed"`
 	NeedsAttention int `json:"needs_attention"`
+	NotApplicable  int `json:"not_applicable"`
 	ProgressPct    int `json:"progress_pct"`
 }
 
@@ -211,6 +214,8 @@ func (db *DB) GetInspectionChecklist(ctx context.Context, inspectionID int) (*In
 						stats.Failed++
 					case ItemStatusNeedsAttention:
 						stats.NeedsAttention++
+					case ItemStatusNA:
+						stats.NotApplicable++
 					}
 				}
 			}
@@ -301,6 +306,8 @@ func (db *DB) GetInspectionChecklist(ctx context.Context, inspectionID int) (*In
 				stats.Failed++
 			case ItemStatusNeedsAttention:
 				stats.NeedsAttention++
+			case ItemStatusNA:
+				stats.NotApplicable++
 			}
 		}
 	}
@@ -328,6 +335,8 @@ func (db *DB) GetInspectionChecklist(ctx context.Context, inspectionID int) (*In
 						stats.Failed++
 					case ItemStatusNeedsAttention:
 						stats.NeedsAttention++
+					case ItemStatusNA:
+						stats.NotApplicable++
 					}
 				}
 			}
@@ -532,40 +541,43 @@ func (db *DB) SubmitInspection(ctx context.Context, sub InspectionSubmission) (*
 func (db *DB) GetInspectionStats(ctx context.Context, inspectionID int) (InspectionStats, error) {
 	var stats InspectionStats
 	// Count template-based responses
-	var tTotal, tCompleted, tPassed, tFailed, tNA int
+	var tTotal, tCompleted, tPassed, tFailed, tNA, tNotApp int
 	err := db.pool.QueryRow(ctx, `
 		SELECT
 			COUNT(*) as total,
 			COUNT(r.status) as completed,
 			COUNT(*) FILTER (WHERE r.status = 'pass') as passed,
 			COUNT(*) FILTER (WHERE r.status = 'fail') as failed,
-			COUNT(*) FILTER (WHERE r.status = 'needs_attention') as needs_attention
+			COUNT(*) FILTER (WHERE r.status = 'needs_attention') as needs_attention,
+			COUNT(*) FILTER (WHERE r.status = 'na') as not_applicable
 		FROM inspection_responses r
 		WHERE r.inspection_id = $1
-	`, inspectionID).Scan(&tTotal, &tCompleted, &tPassed, &tFailed, &tNA)
+	`, inspectionID).Scan(&tTotal, &tCompleted, &tPassed, &tFailed, &tNA, &tNotApp)
 	if err != nil {
 		log.Printf("inspection stats error: %v", err)
 		return stats, err
 	}
 
 	// Count adhoc items
-	var aTotal, aCompleted, aPassed, aFailed, aNA int
+	var aTotal, aCompleted, aPassed, aFailed, aNA, aNotApp int
 	_ = db.pool.QueryRow(ctx, `
 		SELECT
 			COUNT(*) as total,
 			COUNT(status) as completed,
 			COUNT(*) FILTER (WHERE status = 'pass') as passed,
 			COUNT(*) FILTER (WHERE status = 'fail') as failed,
-			COUNT(*) FILTER (WHERE status = 'needs_attention') as needs_attention
+			COUNT(*) FILTER (WHERE status = 'needs_attention') as needs_attention,
+			COUNT(*) FILTER (WHERE status = 'na') as not_applicable
 		FROM inspection_adhoc_items
 		WHERE inspection_id = $1
-	`, inspectionID).Scan(&aTotal, &aCompleted, &aPassed, &aFailed, &aNA)
+	`, inspectionID).Scan(&aTotal, &aCompleted, &aPassed, &aFailed, &aNA, &aNotApp)
 
 	stats.Total = tTotal + aTotal
 	stats.Completed = tCompleted + aCompleted
 	stats.Passed = tPassed + aPassed
 	stats.Failed = tFailed + aFailed
 	stats.NeedsAttention = tNA + aNA
+	stats.NotApplicable = tNotApp + aNotApp
 	if stats.Total > 0 {
 		stats.ProgressPct = (stats.Completed * 100) / stats.Total
 	}

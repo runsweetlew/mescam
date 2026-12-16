@@ -8,7 +8,7 @@
  * - Background Sync API for inspection data + photo uploads
  */
 
-const SW_VERSION = '2.3.0';
+const SW_VERSION = '2.4.1';
 const CACHE_NAME = `mescam-v${SW_VERSION}`;
 
 // App shell — precached on install. upload.js carries an explicit version
@@ -20,8 +20,8 @@ const PRECACHE_URLS = [
     '/static/js/tailwind.js',
     '/static/js/htmx.min.js',
     '/static/js/upload.js?v=9',
-    '/static/js/inspection-offline.js',
-    '/static/js/inspection_sync.js',
+    '/static/js/inspection-offline.js?v=2',
+    '/static/js/inspection_sync.js?v=2',
     '/static/img/mars-logo-white.png',
     '/static/img/mes-icon-192.png',
     '/static/img/icon-512.png',
@@ -234,7 +234,13 @@ async function doBackgroundSync() {
 
     try {
         // Phase 1: Sync pending drafts
-        const pendingDrafts = await getByIndex(db, DRAFT_STORE, 'syncStatus', 'pending');
+        let pendingDrafts = await getByIndex(db, DRAFT_STORE, 'syncStatus', 'pending');
+        // Drafts with a serverId are offline edits to an existing inspection:
+        // replay them onto it (never create a duplicate inspection).
+        for (const d of pendingDrafts.filter(d => d.serverId)) {
+            await replayLiveDraftSW(db, DRAFT_STORE, d);
+        }
+        pendingDrafts = pendingDrafts.filter(d => !d.serverId);
         if (pendingDrafts.length > 0) {
             console.log(`[SW] Syncing ${pendingDrafts.length} pending draft(s)`);
             await syncDrafts(db, pendingDrafts, DRAFT_STORE, PHOTO_STORE);
@@ -258,6 +264,33 @@ async function doBackgroundSync() {
 }
 
 // ─── Draft Sync ─────────────────────────────────────────────────
+
+async function replayLiveDraftSW(db, draftStore, draft) {
+    const id = draft.serverId;
+    draft.syncStatus = 'syncing';
+    await putItem(db, draftStore, draft);
+    const post = async (url, fields) => {
+        const r = await fetch(url, { method: 'POST', body: new URLSearchParams(fields), headers: { 'HX-Request': 'true' } });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    };
+    try {
+        for (const [key, resp] of Object.entries(draft.responses || {})) {
+            if (!resp || !resp.status) continue;
+            let m;
+            if ((m = key.match(/^item_(\d+)$/))) await post(`/api/inspections/${id}/item/${m[1]}/status`, { status: resp.status });
+            else if ((m = key.match(/^adhoc_(\d+)$/))) await post(`/api/inspections/${id}/adhoc/${m[1]}/status`, { status: resp.status });
+        }
+        for (const a of (draft.adhocItems || [])) {
+            await post(`/api/inspections/${id}/adhoc`, { label: a.label, category_name: a.categoryName || 'Ad-hoc Items', description: a.notes || '' });
+        }
+        await new Promise((res, rej) => { const tx = db.transaction(draftStore, 'readwrite'); tx.objectStore(draftStore).delete(draft.localId); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+        console.log(`[SW] Replayed offline edits onto inspection ${id}`);
+    } catch (err) {
+        draft.syncStatus = 'pending';
+        await putItem(db, draftStore, draft);
+        throw err; // browser retries the sync later
+    }
+}
 
 async function syncDrafts(db, drafts, draftStore, photoStore) {
     const inspections = [];

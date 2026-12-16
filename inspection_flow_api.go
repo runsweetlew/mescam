@@ -159,8 +159,7 @@ func (a *App) SearchInspectors(c echo.Context) error {
 	query := c.QueryParam("q")
 
 	if !a.fyxt.IsConfigured() {
-		// Return empty state with manual entry hint
-		return c.HTML(http.StatusOK, `<div class="p-3 text-sm text-gray-500 text-center">Fyxt not configured — enter inspector name manually</div>`)
+		return a.searchWorkersAsInspectors(c, query)
 	}
 
 	inspectors, err := a.fyxt.SearchInspectors(ctx, query)
@@ -186,4 +185,43 @@ func (a *App) SearchInspectors(c echo.Context) error {
 	}
 
 	return c.HTML(http.StatusOK, buf.String())
+}
+
+// searchWorkersAsInspectors lists MESCam workers in the inspector picker, plus
+// a "use this name" option for anyone not on the list yet.
+func (a *App) searchWorkersAsInspectors(c echo.Context, query string) error {
+	q := strings.TrimSpace(query)
+	workers, _ := a.db.ListActiveWorkers(c.Request().Context())
+	var sb strings.Builder
+	row := func(id, name, detail string) {
+		initials := ""
+		for _, f := range strings.Fields(name) {
+			initials += strings.ToUpper(string([]rune(f)[0]))
+			if len(initials) == 2 {
+				break
+			}
+		}
+		sb.WriteString(fmt.Sprintf(`<button type="button" onclick="selectInspector('%s', '%s', '', '%s', '%s')"
+			class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-mes-primary/5 transition-colors text-left border-b border-gray-50 last:border-0 cursor-pointer">
+			<div class="w-9 h-9 rounded-full bg-mes-primary/10 text-mes-primary flex items-center justify-center font-bold text-xs shrink-0">%s</div>
+			<div class="flex-1 min-w-0"><p class="font-medium text-sm text-gray-800 truncate">%s</p><p class="text-xs text-gray-500 truncate">%s</p></div></button>`,
+			escapeAttr(id), escapeAttr(name), escapeAttr(initials), escapeAttr(detail), escapeHTML(initials), escapeHTML(name), escapeHTML(detail)))
+	}
+	exact := false
+	for _, w := range workers {
+		if q != "" && !strings.Contains(strings.ToLower(w.Name), strings.ToLower(q)) {
+			continue
+		}
+		if strings.EqualFold(w.Name, q) {
+			exact = true
+		}
+		row(fmt.Sprintf("worker-%d", w.ID), w.Name, "MESCam worker")
+	}
+	if q != "" && !exact {
+		row("", q, "Use this name")
+	}
+	if sb.Len() == 0 {
+		return c.HTML(http.StatusOK, `<div class="p-3 text-sm text-gray-500 text-center">Type a name to continue</div>`)
+	}
+	return c.HTML(http.StatusOK, sb.String())
 }

@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"html/template"
-	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -16,6 +15,7 @@ import (
 
 type InspectionSummary struct {
 	ID             int
+	PropertyID     int
 	PropertyName   string
 	TemplateName   string
 	InspectorName  string
@@ -103,17 +103,12 @@ func (a *App) HomePage(c echo.Context) error {
 	// Load inspection summaries (gracefully returns empty if table doesn't exist yet)
 	inspections := a.listInspectionSummaries(ctx)
 
-	// Load properties from PropertyOS for the inspection filter dropdown (gracefully degrades)
-	var properties []Building
-	if a.propertyOS.IsConfigured() {
-		allBuildings, err := a.propertyOS.ListBuildings(ctx)
-		if err != nil {
-			log.Printf("PropertyOS fetch for home page: %v", err)
-		} else {
-			for _, b := range allBuildings {
-				if b.Active {
-					properties = append(properties, b)
-				}
+	// Projects for the inspection filter dropdown
+	var properties []AdminProject
+	if all, err := a.db.ListAllProjects(ctx); err == nil {
+		for _, p := range all {
+			if p.Active {
+				properties = append(properties, p)
 			}
 		}
 	}

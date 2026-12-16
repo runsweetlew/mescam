@@ -16,7 +16,7 @@ import (
 func (a *App) listInspectionSummaries(ctx context.Context) []InspectionSummary {
 	query := `
 		SELECT i.id,
-		       COALESCE(i.property_name, 'Unknown Property'),
+		       COALESCE(i.property_name, 'Unknown project'),
 		       COALESCE(t.name, 'General Inspection'),
 		       COALESCE(i.inspector_name, ''),
 		       COALESCE(i.status, 'draft'),
@@ -27,7 +27,8 @@ func (a *App) listInspectionSummaries(ctx context.Context) []InspectionSummary {
 		       COALESCE(
 		           (SELECT COUNT(*) FROM inspection_responses r WHERE r.inspection_id = i.id),
 		           0
-		       )
+		       ),
+		       COALESCE(i.property_id, 0)
 		FROM inspections i
 		LEFT JOIN inspection_templates t ON t.id = i.template_id
 		ORDER BY i.updated_at DESC NULLS LAST, i.created_at DESC
@@ -45,7 +46,7 @@ func (a *App) listInspectionSummaries(ctx context.Context) []InspectionSummary {
 	var results []InspectionSummary
 	for rows.Next() {
 		var s InspectionSummary
-		if err := rows.Scan(&s.ID, &s.PropertyName, &s.TemplateName, &s.InspectorName, &s.Status, &s.CompletedCount, &s.TotalCount); err != nil {
+		if err := rows.Scan(&s.ID, &s.PropertyName, &s.TemplateName, &s.InspectorName, &s.Status, &s.CompletedCount, &s.TotalCount, &s.PropertyID); err != nil {
 			log.Printf("inspection scan error: %v", err)
 			continue
 		}
@@ -92,86 +93,51 @@ func (a *App) NewInspectionPage(c echo.Context) error {
 // Used by the new-inspection wizard's property search step.
 func (a *App) SearchPropertiesHTML(c echo.Context) error {
 	ctx := c.Request().Context()
-	q := strings.TrimSpace(c.QueryParam("q"))
+	q := strings.ToLower(strings.TrimSpace(c.QueryParam("q")))
 
-	allBuildings, err := a.listPropertiesForPicker(ctx)
+	// MESCam: inspections are run against MESCam projects (no PropertyOS).
+	projects, err := a.db.ListAllProjects(ctx)
 	if err != nil {
-		log.Printf("property search fetch error: %v", err)
-		return c.HTML(http.StatusOK, `
-			<div class="text-center py-8 text-gray-400">
-				<p class="text-sm">Could not reach PropertyOS</p>
-				<p class="text-xs mt-1">Properties will be available when the service is online</p>
-			</div>
-		`)
+		log.Printf("project search error: %v", err)
+		return c.HTML(http.StatusOK, `<div class="text-center py-8 text-gray-400"><p class="text-sm">Could not load projects</p></div>`)
 	}
 
-	// Filter by search query (case-insensitive name/address match) and active status
-	var filtered []Building
-	for _, b := range allBuildings {
-		if !b.Active {
+	var sb strings.Builder
+	n := 0
+	for _, p := range projects {
+		if !p.Active {
 			continue
 		}
-		if q == "" ||
-			strings.Contains(strings.ToLower(b.Name), strings.ToLower(q)) ||
-			strings.Contains(strings.ToLower(b.Address), strings.ToLower(q)) ||
-			strings.Contains(strings.ToLower(b.City), strings.ToLower(q)) {
-			filtered = append(filtered, b)
+		addr := ""
+		if p.Address != nil {
+			addr = *p.Address
 		}
-	}
-
-	if len(filtered) == 0 {
-		if q == "" {
-			return c.HTML(http.StatusOK, `
-				<div class="text-center py-8 text-gray-400">
-					<svg class="w-10 h-10 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-					</svg>
-					<p class="text-sm">No properties available</p>
-				</div>
-			`)
+		line := strings.Trim(strings.Join([]string{p.Customer, p.Scope, addr}, " · "), " ·")
+		line = strings.ReplaceAll(line, " ·  · ", " · ")
+		hay := strings.ToLower(p.Name + " " + addr + " " + p.Customer + " " + p.Scope)
+		if q != "" && !strings.Contains(hay, q) {
+			continue
 		}
-		return c.HTML(http.StatusOK, fmt.Sprintf(`
-			<div class="text-center py-6 text-gray-400">
-				<p class="text-sm">No properties matching &ldquo;%s&rdquo;</p>
-			</div>
-		`, escapeHTML(q)))
-	}
-
-	// Render as tappable cards
-	var sb strings.Builder
-	for _, b := range filtered {
-		addr := b.Address
-		if b.City != "" {
-			addr += ", " + b.City
-		}
-		if b.State != "" {
-			addr += ", " + b.State
-		}
+		n++
 		sb.WriteString(fmt.Sprintf(`
-		<button onclick="selectProperty(%d, '%s', %d, 0, '%s')"
-				class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 hover:border-mes-primary hover:shadow-sm transition-all active:scale-[0.98]">
+		<button type="button" onclick="selectProperty(%d, '%s', 0, 0, '%s')"
+				class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 hover:border-mes-primary transition-all active:scale-[0.98]">
 			<div class="flex items-center gap-3">
-				<div class="w-10 h-10 rounded-lg bg-mes-primary/10 flex items-center justify-center flex-shrink-0">
-					<svg class="w-5 h-5 text-mes-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-					</svg>
-				</div>
+				<div class="w-10 h-10 rounded-lg bg-mes-primary/10 flex items-center justify-center flex-shrink-0 text-lg">📁</div>
 				<div class="flex-1 min-w-0">
 					<div class="font-semibold text-mes-ink text-sm">%s</div>
 					<div class="text-xs text-gray-400">%s</div>
 				</div>
 				<svg class="w-5 h-5 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
 			</div>
-		</button>`,
-			b.ID,
-			escapeAttr(b.Name),
-			b.ID,
-			escapeAttr(addr),
-			escapeHTML(b.Name),
-			escapeHTML(addr),
-		))
+		</button>`, p.ID, escapeAttr(p.Name), escapeAttr(line), escapeHTML(p.Name), escapeHTML(line)))
 	}
-
+	if n == 0 {
+		if q != "" {
+			return c.HTML(http.StatusOK, fmt.Sprintf(`<div class="text-center py-6 text-gray-400"><p class="text-sm">No projects matching &ldquo;%s&rdquo;</p></div>`, escapeHTML(q)))
+		}
+		return c.HTML(http.StatusOK, `<div class="text-center py-8 text-gray-400"><p class="text-sm">No projects yet</p><p class="text-xs mt-1">An admin can add one under Admin, Projects.</p></div>`)
+	}
 	return c.HTML(http.StatusOK, sb.String())
 }
 
@@ -184,12 +150,15 @@ func (a *App) GetPropertyUnitsHTML(c echo.Context) error {
 
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return c.HTML(http.StatusOK, `<option value="">Invalid property</option>`)
+		return c.HTML(http.StatusOK, `<option value="0">Entire project</option>`)
 	}
 
-	// Build the HTML options — "Entire property" first, then each unit
+	// Build the HTML options. MESCam projects have no units unless PropertyOS is wired in.
 	var sb strings.Builder
-	sb.WriteString(`<option value="0">Entire Property</option>`)
+	sb.WriteString(`<option value="0">Entire project</option>`)
+	if a.posDB == nil && !a.propertyOS.IsConfigured() {
+		return c.HTML(http.StatusOK, sb.String())
+	}
 
 	// Prefer the direct DB read (works for staging prospects + avoids the
 	// /api/buildings/:id 401). Fall back to the PropertyOS API.
@@ -258,36 +227,15 @@ func (a *App) FilterInspectionsHTML(c echo.Context) error {
 	// Fetch all inspections (reuse existing summary logic)
 	all := a.listInspectionSummaries(ctx)
 
-	// If a property_id is specified and not "all", filter by property name match
+	// Filter by MESCam project id (inspections store it in property_id)
 	var filtered []InspectionSummary
-	if propertyID == "" || propertyID == "all" {
+	pid, err := strconv.Atoi(propertyID)
+	if propertyID == "" || propertyID == "all" || err != nil {
 		filtered = all
 	} else {
-		// Look up the property name from PropertyOS to match against inspection property_name
-		pid, err := strconv.Atoi(propertyID)
-		if err != nil {
-			filtered = all
-		} else {
-			// Get property name for matching
-			var propertyName string
-			if a.propertyOS.IsConfigured() {
-				buildings, _ := a.propertyOS.ListBuildings(ctx)
-				for _, b := range buildings {
-					if b.ID == pid {
-						propertyName = b.Name
-						break
-					}
-				}
-			}
-
-			if propertyName == "" {
-				filtered = all
-			} else {
-				for _, s := range all {
-					if strings.EqualFold(s.PropertyName, propertyName) {
-						filtered = append(filtered, s)
-					}
-				}
+		for _, s := range all {
+			if s.PropertyID == pid {
+				filtered = append(filtered, s)
 			}
 		}
 	}

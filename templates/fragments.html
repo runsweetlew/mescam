@@ -1,23 +1,62 @@
 {{define "project-item"}}
-<li id="project-{{.ID}}" class="flex items-center gap-3 py-3 {{if not .Active}}opacity-50{{end}}">
-    <span class="flex-1 font-semibold text-mes-ink">{{.Name}}</span>
-    <span class="text-sm text-gray-500">{{deref .Address}}</span>
-    <span class="text-sm text-gray-400">{{.PhotoCount}} photos</span>
-    <div class="flex gap-1.5">
-        <button hx-post="/api/admin/project/{{.ID}}/toggle"
-                hx-target="#project-{{.ID}}" hx-swap="outerHTML"
-                class="px-3 py-1 text-xs font-semibold rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors cursor-pointer">
-            {{if .Active}}Deactivate{{else}}Activate{{end}}
-        </button>
-        <a href="/api/admin/project/{{.ID}}/qr" download
-           class="px-3 py-1 text-xs font-semibold rounded-md bg-mes-primary text-white hover:bg-mes-hover transition-colors no-underline">
-            QR
-        </a>
-        <a href="/p/{{.Slug}}" target="_blank"
-           class="px-3 py-1 text-xs font-semibold rounded-md bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors no-underline">
-            View
-        </a>
+<li id="project-{{.ID}}" class="py-3 {{if not .Active}}opacity-50{{end}}">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div class="flex-1 min-w-[180px]">
+            <div class="font-semibold text-mes-ink">{{.Name}}</div>
+            <div class="text-sm text-gray-500">
+                {{if .Customer}}{{.Customer}} · {{end}}{{if .Scope}}{{.Scope}} · {{end}}{{if .SystemSize}}{{.SystemSize}} · {{end}}{{deref .Address}}
+            </div>
+            {{if .ProjectManager}}<div class="text-xs text-gray-400">PM: {{.ProjectManager}}</div>{{end}}
+        </div>
+        <span class="text-sm text-gray-400">{{.PhotoCount}} photos</span>
+        <div class="flex gap-1.5">
+            <button type="button" onclick="document.getElementById('edit-project-{{.ID}}').classList.toggle('hidden')"
+                    class="px-3 py-1 text-xs font-semibold rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer">
+                Edit
+            </button>
+            <button hx-post="/api/admin/project/{{.ID}}/toggle"
+                    hx-target="#project-{{.ID}}" hx-swap="outerHTML"
+                    class="px-3 py-1 text-xs font-semibold rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors cursor-pointer">
+                {{if .Active}}Deactivate{{else}}Activate{{end}}
+            </button>
+            <a href="/api/admin/project/{{.ID}}/qr" download
+               class="px-3 py-1 text-xs font-semibold rounded-md bg-mes-primary text-white hover:bg-mes-hover transition-colors no-underline">
+                QR
+            </a>
+            <a href="/p/{{.Slug}}" target="_blank"
+               class="px-3 py-1 text-xs font-semibold rounded-md bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors no-underline">
+                View
+            </a>
+        </div>
     </div>
+    <form id="edit-project-{{.ID}}" hx-post="/api/admin/project/{{.ID}}" hx-target="#project-{{.ID}}" hx-swap="outerHTML"
+          hx-on::after-request="if(!event.detail.successful){alert(event.detail.xhr.responseText||'Could not save')}"
+          class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 bg-gray-50 rounded-lg p-3">
+        <label class="text-xs text-gray-500">Project name
+            <input name="name" value="{{.Name}}" required class="mt-1 w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none"></label>
+        <label class="text-xs text-gray-500">Customer
+            <input name="customer" value="{{.Customer}}" class="mt-1 w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none"></label>
+        <label class="text-xs text-gray-500">Scope
+            <select name="scope" class="mt-1 w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none">
+                <option value="" {{if eq .Scope ""}}selected{{end}}>Not set</option>
+                <option {{if eq .Scope "PV"}}selected{{end}}>PV</option>
+                <option {{if eq .Scope "BESS"}}selected{{end}}>BESS</option>
+                <option {{if eq .Scope "PV + BESS"}}selected{{end}}>PV + BESS</option>
+            </select></label>
+        <label class="text-xs text-gray-500">System size
+            <input name="system_size" value="{{.SystemSize}}" placeholder="e.g. 850 kWdc / 500 kW / 1,000 kWh" class="mt-1 w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none"></label>
+        <label class="text-xs text-gray-500">Project manager
+            <input name="project_manager" value="{{.ProjectManager}}" class="mt-1 w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none"></label>
+        <label class="text-xs text-gray-500">Address
+            <input name="address" value="{{deref .Address}}" class="mt-1 w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none"></label>
+        <label class="text-xs text-gray-500 sm:col-span-2">Notes
+            <textarea name="description" rows="2" class="mt-1 w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-base bg-white focus:border-mes-primary focus:outline-none">{{deref .Description}}</textarea></label>
+        <div class="sm:col-span-2 flex items-center gap-2">
+            <button type="submit" class="px-4 py-2 bg-mes-primary text-white rounded-lg text-sm font-semibold hover:bg-mes-hover">Save</button>
+            <button type="button" onclick="this.closest('form').classList.add('hidden')" class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm">Cancel</button>
+            <span class="text-xs text-gray-400 ml-auto">Link stays /p/{{.Slug}}</span>
+        </div>
+    </form>
 </li>
 {{end}}
 

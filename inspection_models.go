@@ -114,7 +114,7 @@ func (db *DB) ListActiveInspectionTemplates(ctx context.Context) ([]ActiveInspec
 			GROUP BY tc.template_id
 		) i ON t.id = i.template_id
 		WHERE t.active = true
-		ORDER BY t.name
+		ORDER BY t.id
 	`)
 	if err != nil {
 		return nil, err
@@ -238,7 +238,7 @@ func (db *DB) ListInspectionTemplatesAdmin(ctx context.Context) ([]AdminInspecti
 			JOIN inspection_template_categories tc ON ti.category_id = tc.id
 			GROUP BY tc.template_id
 		) i ON t.id = i.template_id
-		ORDER BY t.active DESC, t.name
+		ORDER BY t.active DESC, t.id
 	`)
 	if err != nil {
 		return nil, err
@@ -596,275 +596,57 @@ type seedItemData struct {
 	RequirePhoto bool
 }
 
-// SeedDefaultInspectionTemplates inserts default inspection templates if none exist.
-// This is idempotent — it only seeds when the inspection_templates table is empty.
+// legacyInspectionTemplateNames are the property-management templates that
+// shipped with upstream DukeCam. MESCam retires them (deactivates, never
+// deletes, so past inspections keep their checklist).
+var legacyInspectionTemplateNames = []string{
+	"General Property Inspection",
+	"Move-In / Move-Out Inspection",
+	"Safety & Compliance Inspection",
+}
+
+// SeedDefaultInspectionTemplates makes sure every built-in MESCam template
+// exists (matched by name, so admin edits are never overwritten) and retires
+// the legacy property templates. Safe to run on every startup.
 func (db *DB) SeedDefaultInspectionTemplates(ctx context.Context) error {
-	// Check if any templates already exist
-	var count int
-	err := db.pool.QueryRow(ctx, `SELECT COUNT(*) FROM inspection_templates`).Scan(&count)
-	if err != nil {
-		return fmt.Errorf("check existing templates: %w", err)
-	}
-	if count > 0 {
-		return nil // Already seeded
-	}
-
-	templates := defaultInspectionTemplates()
-
-	for _, tmplData := range templates {
+	created := 0
+	for _, tmplData := range defaultInspectionTemplates() {
+		var exists bool
+		if err := db.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM inspection_templates WHERE name = $1)`, tmplData.Name).Scan(&exists); err != nil {
+			return fmt.Errorf("check template %q: %w", tmplData.Name, err)
+		}
+		if exists {
+			continue
+		}
 		desc := tmplData.Description
 		tmpl, err := db.CreateInspectionTemplate(ctx, tmplData.Name, &desc)
 		if err != nil {
 			return fmt.Errorf("seed template %q: %w", tmplData.Name, err)
 		}
-
 		for catIdx, catData := range tmplData.Categories {
 			cat, err := db.CreateInspectionCategory(ctx, tmpl.ID, catData.Name, catIdx+1)
 			if err != nil {
 				return fmt.Errorf("seed category %q in %q: %w", catData.Name, tmplData.Name, err)
 			}
-
 			for itemIdx, itemData := range catData.Items {
 				var descPtr *string
 				if itemData.Description != "" {
 					d := itemData.Description
 					descPtr = &d
 				}
-				_, err := db.CreateInspectionItem(ctx, cat.ID, itemData.Label, descPtr, itemData.RequirePhoto, itemIdx+1)
-				if err != nil {
+				if _, err := db.CreateInspectionItem(ctx, cat.ID, itemData.Label, descPtr, itemData.RequirePhoto, itemIdx+1); err != nil {
 					return fmt.Errorf("seed item %q: %w", itemData.Label, err)
 				}
 			}
 		}
+		created++
+	}
+	if created > 0 {
+		log.Printf("Seeded %d inspection templates", created)
 	}
 
-	log.Printf("Seeded %d default inspection templates", len(templates))
+	if tag, err := db.pool.Exec(ctx, `UPDATE inspection_templates SET active = false, updated_at = NOW() WHERE active AND name = ANY($1)`, legacyInspectionTemplateNames); err == nil && tag.RowsAffected() > 0 {
+		log.Printf("Retired %d legacy property templates", tag.RowsAffected())
+	}
 	return nil
-}
-
-// defaultInspectionTemplates returns the built-in template definitions.
-func defaultInspectionTemplates() []seedTemplateData {
-	return []seedTemplateData{
-		{
-			Name:        "General Property Inspection",
-			Description: "Standard property walkthrough covering all major building systems and areas",
-			Categories: []seedCategoryData{
-				{
-					Name: "Exterior",
-					Items: []seedItemData{
-						{Label: "Building facade condition", Description: "Check for cracks, damage, or deterioration"},
-						{Label: "Parking lot / driveways", Description: "Surface condition, striping, ADA compliance"},
-						{Label: "Landscaping and grounds", Description: "Grass, shrubs, trees, irrigation"},
-						{Label: "Exterior lighting", Description: "All fixtures functional, adequate coverage"},
-						{Label: "Signage condition", Description: "Building and tenant signage intact and visible"},
-						{Label: "Sidewalks and curbs", Description: "Trip hazards, ADA ramps, condition"},
-						{Label: "Dumpster / waste area", Description: "Clean, accessible, enclosure intact", RequirePhoto: true},
-					},
-				},
-				{
-					Name: "Roof",
-					Items: []seedItemData{
-						{Label: "Roof surface condition", Description: "Membrane, shingles, or flat roof condition", RequirePhoto: true},
-						{Label: "Drainage and gutters", Description: "Clear of debris, properly draining"},
-						{Label: "Flashing and seals", Description: "Around vents, pipes, and edges"},
-						{Label: "Skylights / roof penetrations", Description: "Sealed, no leaks or damage"},
-					},
-				},
-				{
-					Name: "Common Areas",
-					Items: []seedItemData{
-						{Label: "Lobby / entrance condition", Description: "Clean, well-lit, professional appearance"},
-						{Label: "Hallways and corridors", Description: "Flooring, walls, ceiling condition"},
-						{Label: "Elevators operational", Description: "All elevators working, inspection current"},
-						{Label: "Stairwells", Description: "Clean, well-lit, handrails secure"},
-						{Label: "Restrooms (common)", Description: "Clean, functional, stocked"},
-					},
-				},
-				{
-					Name: "Mechanical / HVAC",
-					Items: []seedItemData{
-						{Label: "HVAC units operational", Description: "Heating and cooling functional"},
-						{Label: "Air filters", Description: "Clean or recently replaced"},
-						{Label: "Thermostat function", Description: "Responding correctly to settings"},
-						{Label: "Mechanical room condition", Description: "Clean, organized, no leaks", RequirePhoto: true},
-						{Label: "Ductwork condition", Description: "No visible damage or disconnections"},
-					},
-				},
-				{
-					Name: "Plumbing",
-					Items: []seedItemData{
-						{Label: "Water heater condition", Description: "Operational, no leaks, proper temperature"},
-						{Label: "Visible pipe condition", Description: "No leaks, corrosion, or damage"},
-						{Label: "Drains functioning", Description: "No slow drains or backups"},
-						{Label: "Water pressure adequate", Description: "Consistent pressure at all fixtures"},
-					},
-				},
-				{
-					Name: "Electrical",
-					Items: []seedItemData{
-						{Label: "Electrical panels accessible", Description: "Clear 36-inch clearance, labeled breakers"},
-						{Label: "Outlets and switches", Description: "All functional, covers intact"},
-						{Label: "Interior lighting", Description: "All fixtures working, adequate illumination"},
-						{Label: "Emergency / exit lighting", Description: "Functional, batteries charged"},
-					},
-				},
-			},
-		},
-		{
-			Name:        "Move-In / Move-Out Inspection",
-			Description: "Detailed unit condition assessment for tenant move-in or move-out documentation",
-			Categories: []seedCategoryData{
-				{
-					Name: "Entry / Foyer",
-					Items: []seedItemData{
-						{Label: "Front door condition", Description: "Opens/closes properly, lock functional, weatherstrip intact"},
-						{Label: "Door hardware", Description: "Knob, deadbolt, hinges, peephole"},
-						{Label: "Entry flooring", Description: "Condition, stains, damage", RequirePhoto: true},
-						{Label: "Entry walls and ceiling", Description: "Paint, holes, scuffs, damage"},
-						{Label: "Light switch / fixture", Description: "Functional, clean"},
-						{Label: "Closet (if applicable)", Description: "Door, shelf, rod, condition"},
-					},
-				},
-				{
-					Name: "Kitchen",
-					Items: []seedItemData{
-						{Label: "Countertops", Description: "Surface condition, chips, stains, burns", RequirePhoto: true},
-						{Label: "Cabinets and drawers", Description: "Doors align, hinges tight, pulls intact"},
-						{Label: "Sink and faucet", Description: "No leaks, drains properly, sprayer works"},
-						{Label: "Garbage disposal", Description: "Operational, no jams or odors"},
-						{Label: "Dishwasher", Description: "Runs full cycle, no leaks, clean interior"},
-						{Label: "Stove / oven", Description: "All burners work, oven heats, clean", RequirePhoto: true},
-						{Label: "Refrigerator", Description: "Cools properly, ice maker, clean, seals intact"},
-						{Label: "Microwave (if built-in)", Description: "Operational, clean, light and fan work"},
-						{Label: "Kitchen flooring", Description: "Condition, stains, damage"},
-						{Label: "Kitchen walls and ceiling", Description: "Paint, grease marks, damage"},
-						{Label: "Kitchen lighting", Description: "All fixtures functional"},
-						{Label: "Exhaust fan / range hood", Description: "Operational, filter clean"},
-					},
-				},
-				{
-					Name: "Living / Dining Room",
-					Items: []seedItemData{
-						{Label: "Flooring condition", Description: "Carpet, hardwood, or tile condition", RequirePhoto: true},
-						{Label: "Walls and ceiling", Description: "Paint, holes, cracks, stains"},
-						{Label: "Windows", Description: "Open/close, locks, screens, blinds"},
-						{Label: "Outlets and switches", Description: "All functional, cover plates intact"},
-						{Label: "Light fixtures", Description: "All working, clean"},
-						{Label: "Ceiling fan (if applicable)", Description: "Operational on all speeds, balanced"},
-					},
-				},
-				{
-					Name: "Bedrooms",
-					Items: []seedItemData{
-						{Label: "Flooring condition", Description: "Carpet, hardwood, or tile condition", RequirePhoto: true},
-						{Label: "Walls and ceiling", Description: "Paint, holes, cracks, stains"},
-						{Label: "Windows", Description: "Open/close, locks, screens, blinds"},
-						{Label: "Closet", Description: "Door, shelf, rod, light, condition", RequirePhoto: true},
-						{Label: "Outlets and switches", Description: "All functional, cover plates intact"},
-						{Label: "Light fixtures", Description: "All working, clean"},
-						{Label: "Smoke detector", Description: "Present, tested, battery current"},
-					},
-				},
-				{
-					Name: "Bathrooms",
-					Items: []seedItemData{
-						{Label: "Toilet", Description: "Flushes properly, no leaks, clean, seat secure"},
-						{Label: "Bathtub / shower", Description: "Drain, faucet, showerhead, caulking, tile", RequirePhoto: true},
-						{Label: "Sink and vanity", Description: "Faucet, drain, cabinet condition"},
-						{Label: "Mirror and medicine cabinet", Description: "Condition, mounting secure"},
-						{Label: "Exhaust fan", Description: "Operational, not excessively noisy"},
-						{Label: "Flooring", Description: "Tile, vinyl condition, grout, caulk"},
-						{Label: "Walls and ceiling", Description: "Paint, mold, moisture damage"},
-						{Label: "Towel bars / accessories", Description: "Secure, not damaged"},
-					},
-				},
-				{
-					Name: "Laundry Area",
-					Items: []seedItemData{
-						{Label: "Washer connections", Description: "Hot/cold supply, drain, no leaks"},
-						{Label: "Dryer connections", Description: "Vent clear, electrical/gas connection"},
-						{Label: "Flooring condition", Description: "No water damage, proper drainage"},
-					},
-				},
-				{
-					Name: "General Unit Condition",
-					Items: []seedItemData{
-						{Label: "All keys provided", Description: "Front door, mailbox, storage, amenity keys"},
-						{Label: "Smoke detectors", Description: "Present in all required locations, tested"},
-						{Label: "Carbon monoxide detector", Description: "Present if required, tested"},
-						{Label: "HVAC filter", Description: "Clean or new filter installed"},
-						{Label: "Overall cleanliness", Description: "Unit move-in ready or charges needed", RequirePhoto: true},
-					},
-				},
-			},
-		},
-		{
-			Name:        "Safety & Compliance Inspection",
-			Description: "Life safety systems and regulatory compliance verification",
-			Categories: []seedCategoryData{
-				{
-					Name: "Fire Safety",
-					Items: []seedItemData{
-						{Label: "Fire extinguishers current", Description: "Inspected within 12 months, properly mounted, accessible", RequirePhoto: true},
-						{Label: "Fire alarm panel status", Description: "No trouble signals, system operational"},
-						{Label: "Sprinkler system", Description: "No obstructions, heads intact, valve positions correct"},
-						{Label: "Fire doors self-closing", Description: "All fire-rated doors close and latch properly"},
-						{Label: "Exit signs illuminated", Description: "All exit signs visible and lit"},
-						{Label: "Emergency lighting functional", Description: "Battery backup tested, adequate illumination"},
-						{Label: "Fire escape / egress routes", Description: "Clear, unobstructed, properly marked"},
-						{Label: "Smoke detectors functional", Description: "Tested, no expired units"},
-						{Label: "Fire suppression (kitchen)", Description: "Hood system inspected, current tag", RequirePhoto: true},
-					},
-				},
-				{
-					Name: "Electrical Safety",
-					Items: []seedItemData{
-						{Label: "Electrical panel clearance", Description: "36-inch clearance maintained, no storage in front"},
-						{Label: "GFCI outlets near water", Description: "All GFCI outlets test and reset properly"},
-						{Label: "No exposed wiring", Description: "All junction boxes covered, no visible wire damage"},
-						{Label: "Extension cord usage", Description: "No permanent extension cord use, no daisy-chaining"},
-						{Label: "Surge protection", Description: "Critical systems protected"},
-					},
-				},
-				{
-					Name: "ADA Compliance",
-					Items: []seedItemData{
-						{Label: "Accessible entrance", Description: "Ramp, automatic door, proper signage"},
-						{Label: "Accessible restroom", Description: "Grab bars, clearances, signage", RequirePhoto: true},
-						{Label: "Accessible parking", Description: "Correct number, proper signage, van-accessible spaces"},
-						{Label: "Path of travel clear", Description: "No obstructions, proper width maintained"},
-						{Label: "Elevator ADA features", Description: "Braille, audible signals, door timing"},
-					},
-				},
-				{
-					Name: "Hazardous Materials",
-					Items: []seedItemData{
-						{Label: "Asbestos management", Description: "Known ACM labeled, management plan current"},
-						{Label: "Chemical storage", Description: "Properly labeled, SDS sheets available, secondary containment"},
-						{Label: "Lead paint disclosure", Description: "Proper disclosure for pre-1978 buildings"},
-						{Label: "Mold / moisture issues", Description: "No visible mold growth, moisture sources addressed", RequirePhoto: true},
-					},
-				},
-				{
-					Name: "Security",
-					Items: []seedItemData{
-						{Label: "Exterior doors secure", Description: "All locks functional, closers working, no propping"},
-						{Label: "Security cameras operational", Description: "All cameras recording, coverage adequate"},
-						{Label: "Lighting adequate", Description: "Parking lot, walkways, entries well-lit"},
-						{Label: "Access control system", Description: "Key fobs, cards, or codes working properly"},
-						{Label: "Emergency contact info posted", Description: "Current emergency numbers visible in common areas"},
-					},
-				},
-				{
-					Name: "Environmental",
-					Items: []seedItemData{
-						{Label: "Backflow preventer tested", Description: "Annual test current, results on file"},
-						{Label: "Grease trap maintenance", Description: "Cleaned per schedule, records maintained"},
-						{Label: "Stormwater management", Description: "Drains clear, BMPs maintained"},
-						{Label: "Waste disposal compliance", Description: "Proper separation, recycling, hazmat disposal"},
-					},
-				},
-			},
-		},
-	}
 }

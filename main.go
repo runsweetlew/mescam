@@ -130,6 +130,7 @@ func (a *App) registerRoutes(e *echo.Echo) {
 	// Admin API (HTMX)
 	e.POST("/api/admin/project", a.CreateProject)
 	e.POST("/api/admin/worker", a.CreateWorker)
+	e.POST("/api/admin/project/:id", a.UpdateProjectHandler)
 	e.POST("/api/admin/project/:id/toggle", a.ToggleProject)
 	e.POST("/api/admin/worker/:id/toggle", a.ToggleWorker)
 	e.GET("/api/admin/project/:id/qr", a.ProjectQR)

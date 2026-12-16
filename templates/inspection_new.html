@@ -10,7 +10,7 @@
         <span id="step-label-template" class="font-semibold text-mes-ink">Choose Template</span>
         <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         <span id="step-indicator-property" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-400 text-xs font-bold">2</span>
-        <span id="step-label-property" class="text-gray-400">Property</span>
+        <span id="step-label-property" class="text-gray-400">Project</span>
         <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         <span id="step-indicator-start" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-400 text-xs font-bold">3</span>
         <span id="step-label-start" class="text-gray-400">Start</span>
@@ -96,7 +96,7 @@
 <div id="step-property" class="px-4 py-5 hidden">
     <div class="flex items-center justify-between mb-4">
         <div>
-            <h2 class="text-lg font-bold text-mes-ink mb-1">Select a property</h2>
+            <h2 class="text-lg font-bold text-mes-ink mb-1">Select a project</h2>
             <p class="text-sm text-gray-500">Using: <span id="selected-template-label" class="font-medium text-mes-ink"></span></p>
         </div>
         <button onclick="goBackToTemplates()" class="text-sm text-mes-primary font-semibold hover:underline">Change</button>
@@ -105,7 +105,7 @@
     <!-- Property search -->
     <div class="relative mb-4">
         <input type="text" id="property-search"
-               placeholder="Search properties..."
+               placeholder="Search projects..."
                class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary"
                hx-get="/api/inspections/properties/search"
                hx-trigger="input changed delay:300ms, search"
@@ -121,7 +121,7 @@
     <!-- Property list (populated via HTMX) -->
     <div id="property-list" class="space-y-2">
         <div class="text-center py-8 text-gray-400">
-            <div class="animate-pulse text-sm">Loading properties...</div>
+            <div class="animate-pulse text-sm">Loading projects...</div>
         </div>
     </div>
 
@@ -136,8 +136,7 @@
                 <button onclick="clearPropertySelection()" class="text-xs text-mes-primary font-semibold hover:underline">Change</button>
             </div>
 
-            <label class="block text-sm font-medium text-gray-700 mt-3 mb-1">Unit / Suite (optional)</label>
-            <select id="unit-dropdown"
+            <select id="unit-dropdown" hidden
                     onchange="onUnitSelected()"
                     class="w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary appearance-none"
                     style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%239ca3af%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z%22 clip-rule=%22evenodd%22/%3E%3C/svg%3E'); background-position: right 0.75rem center; background-repeat: no-repeat; background-size: 1.25rem;">
@@ -157,7 +156,7 @@
 <div id="step-start" class="px-4 py-5 hidden">
     <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-bold text-mes-ink">Ready to inspect</h2>
-        <button onclick="goBackToProperty()" class="text-sm text-mes-primary font-semibold hover:underline">Change property</button>
+        <button onclick="goBackToProperty()" class="text-sm text-mes-primary font-semibold hover:underline">Change project</button>
     </div>
 
     <!-- Summary card -->
@@ -168,13 +167,10 @@
                 <div class="font-semibold text-mes-ink" id="confirm-template"></div>
             </div>
             <div>
-                <div class="text-xs text-gray-400 uppercase tracking-wide">Property</div>
+                <div class="text-xs text-gray-400 uppercase tracking-wide">Project</div>
                 <div class="font-semibold text-mes-ink" id="confirm-property"></div>
             </div>
-            <div>
-                <div class="text-xs text-gray-400 uppercase tracking-wide">Building / Unit</div>
-                <div class="font-semibold text-mes-ink" id="confirm-unit">—</div>
-            </div>
+            <div class="hidden"><div id="confirm-unit"></div></div>
         </div>
     </div>
 
@@ -194,7 +190,7 @@
     <!-- Optional notes -->
     <div class="mb-6">
         <label class="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
-        <textarea id="inspection-notes" rows="2" placeholder="e.g. Annual walkthrough, pre-lease, etc."
+        <textarea id="inspection-notes" rows="2" placeholder="e.g. Initial site walk with facility manager, pre-energization walk"
                   class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary resize-none"></textarea>
     </div>
 
@@ -224,31 +220,13 @@
         </button>
     </form>
 
-    <!-- Phase 2 integration hints -->
-    <div class="mt-6 border border-dashed border-gray-200 rounded-xl p-4 bg-gray-50/50">
-        <div class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Coming in Phase 2</div>
-        <div class="space-y-2.5">
-            <div class="flex items-center gap-2.5 text-sm text-gray-400">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Shareable inspection report with PDF export</span>
-            </div>
-            <div class="flex items-center gap-2.5 text-sm text-gray-400">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span>Auto-sync results back to PropertyOS</span>
-            </div>
-            <div class="flex items-center gap-2.5 text-sm text-gray-400">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                <span>Create Fyxt work orders from failed items</span>
-            </div>
-        </div>
-    </div>
 </div>
 
 {{template "inspection_new_scripts" .}}
 {{end}}
 
 {{define "inspection_new_scripts"}}
-<script src="/static/js/inspection-offline.js?v=1"></script>
+<script src="/static/js/inspection-offline.js?v=2"></script>
 <script>
 // State
 var inspState = {
@@ -453,7 +431,7 @@ function onUnitSelected() {
         inspState.unitLabel = selected.textContent;
     } else {
         inspState.unitId = null;
-        inspState.unitLabel = selected ? selected.textContent : 'Entire Property';
+        inspState.unitLabel = selected ? selected.textContent : 'Entire project';
     }
 }
 
@@ -464,7 +442,7 @@ function confirmPropertyAndUnit() {
     // Fill confirm card
     document.getElementById('confirm-template').textContent = inspState.templateName;
     document.getElementById('confirm-property').textContent = inspState.propertyName;
-    document.getElementById('confirm-unit').textContent = inspState.unitLabel || 'Entire Property';
+    document.getElementById('confirm-unit').textContent = inspState.unitLabel || 'Entire project';
 
     // Fill hidden form fields
     document.getElementById('form-template-id').value = inspState.templateId;

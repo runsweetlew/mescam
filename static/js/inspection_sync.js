@@ -378,10 +378,56 @@ async function processSyncQueue() {
 }
 
 /**
+ * Replay offline edits (status taps incl. "clear", ad-hoc items) onto an
+ * inspection that already exists on the server, then drop the draft.
+ */
+async function replayLiveDraft(draft) {
+    const id = draft.serverId;
+    const post = async (url, fields) => {
+        const body = new URLSearchParams(fields);
+        const r = await fetch(url, { method: 'POST', body, headers: { 'HX-Request': 'true' } });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    };
+    draft.syncStatus = 'syncing';
+    await idbPut(DRAFT_STORE, draft);
+    try {
+        for (const [key, resp] of Object.entries(draft.responses || {})) {
+            if (!resp || !resp.status) continue;
+            let m;
+            if ((m = key.match(/^item_(\d+)$/))) {
+                await post(`/api/inspections/${id}/item/${m[1]}/status`, { status: resp.status });
+            } else if ((m = key.match(/^adhoc_(\d+)$/))) {
+                await post(`/api/inspections/${id}/adhoc/${m[1]}/status`, { status: resp.status });
+            }
+        }
+        for (const a of (draft.adhocItems || [])) {
+            await post(`/api/inspections/${id}/adhoc`, {
+                label: a.label, category_name: a.categoryName || 'Ad-hoc Items', description: a.notes || '',
+            });
+        }
+        await deleteInspectionDraft(draft.localId);
+        console.log(`[InspSync] Replayed offline edits onto inspection ${id}`);
+    } catch (err) {
+        console.error(`[InspSync] Replay onto inspection ${id} failed:`, err);
+        draft.syncStatus = 'pending';
+        await idbPut(DRAFT_STORE, draft);
+        if (err.message && err.message.includes('Failed to fetch')) setSyncOnline(false);
+    }
+}
+
+/**
  * Sync a batch of draft inspections via POST /api/inspections/sync.
  * The server handles idempotency via client_id.
  */
 async function syncDraftBatch(drafts) {
+    // Drafts with a serverId hold offline edits to an inspection that already
+    // exists on the server. Replay them against it; never create a duplicate.
+    const live = drafts.filter(d => d.serverId);
+    drafts = drafts.filter(d => !d.serverId);
+    for (const d of live) {
+        await replayLiveDraft(d);
+    }
+    if (drafts.length === 0) return;
     console.log(`[InspSync] Syncing ${drafts.length} draft(s)...`);
 
     // Build the batch payload
@@ -710,7 +756,13 @@ function handleFetchFailureFallback(evt) {
 async function handleOfflineStatusUpdate(inspectionId, itemId, isAdhoc, el) {
     // Extract status from the element
     let statusValue = '';
-    if (el.value) statusValue = el.value;
+    // Status buttons carry their posted value in hx-vals (e.g. {"status":"clear"}).
+    try {
+        const hv = el.getAttribute && el.getAttribute('hx-vals');
+        if (hv && hv.trim().startsWith('{')) statusValue = JSON.parse(hv).status || '';
+    } catch (e) { /* fall through */ }
+    if (statusValue) { /* found */ }
+    else if (el.value) statusValue = el.value;
     else if (el.dataset && el.dataset.status) statusValue = el.dataset.status;
     else if (el.name === 'status') statusValue = el.value;
 
@@ -819,22 +871,33 @@ function applyOptimisticStatusUI(itemId, isAdhoc, status) {
     const el = document.getElementById(`${prefix}-${itemId}`);
     if (!el) return;
 
-    // Update status button visual states
-    const buttons = el.querySelectorAll('button[data-status]');
-    buttons.forEach(btn => {
+    const ACTIVE = {
+        pass: ['text-green-700', 'bg-green-100', 'ring-green-400'],
+        fail: ['text-red-700', 'bg-red-100', 'ring-red-400'],
+        needs_attention: ['text-amber-700', 'bg-amber-100', 'ring-amber-400'],
+        na: ['text-gray-700', 'bg-gray-200', 'ring-gray-400'],
+    };
+    const ALL_ACTIVE = [].concat(ACTIVE.pass, ACTIVE.fail, ACTIVE.needs_attention, ACTIVE.na, ['ring-2', 'ring-offset-1', 'font-bold']);
+    const IDLE = ['text-gray-400', 'bg-gray-100', 'hover:bg-gray-200', 'font-medium'];
+    const selected = status === 'clear' ? '' : status;
+
+    // Status buttons render data-status = the status they represent.
+    el.querySelectorAll('button[data-status]').forEach(btn => {
         const s = btn.dataset.status;
-        // Reset all buttons to default
-        btn.classList.remove('bg-green-100', 'text-green-700', 'border-green-300',
-                            'bg-red-100', 'text-red-700', 'border-red-300',
-                            'bg-amber-100', 'text-amber-700', 'border-amber-300',
-                            'ring-2', 'ring-offset-1');
-        // Highlight the selected one
-        if (s === status) {
-            if (s === 'pass') btn.classList.add('bg-green-100', 'text-green-700', 'border-green-300', 'ring-2', 'ring-offset-1');
-            else if (s === 'fail') btn.classList.add('bg-red-100', 'text-red-700', 'border-red-300', 'ring-2', 'ring-offset-1');
-            else if (s === 'needs_attention') btn.classList.add('bg-amber-100', 'text-amber-700', 'border-amber-300', 'ring-2', 'ring-offset-1');
+        btn.classList.remove(...ALL_ACTIVE, ...IDLE);
+        if (s === selected) {
+            btn.classList.add(...ACTIVE[s], 'ring-2', 'ring-offset-1', 'font-bold');
+            btn.setAttribute('hx-vals', JSON.stringify({ status: 'clear' }));
+        } else {
+            btn.classList.add(...IDLE);
+            btn.setAttribute('hx-vals', JSON.stringify({ status: s }));
         }
     });
+
+    // Card border follows the status
+    el.classList.remove('border-gray-100', 'border-green-200', 'bg-green-50/30', 'border-red-200', 'bg-red-50/30', 'border-amber-200', 'bg-amber-50/30', 'border-gray-200', 'bg-gray-50');
+    const BORDER = { pass: ['border-green-200', 'bg-green-50/30'], fail: ['border-red-200', 'bg-red-50/30'], needs_attention: ['border-amber-200', 'bg-amber-50/30'], na: ['border-gray-200', 'bg-gray-50'] };
+    el.classList.add(...(BORDER[selected] || ['border-gray-100']));
 
     // Add queued indicator
     let indicator = el.querySelector('.offline-sync-indicator');

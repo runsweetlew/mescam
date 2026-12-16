@@ -447,6 +447,44 @@ func (a *App) CreateWorker(c echo.Context) error {
 	return renderFragment(c, "worker-item", worker)
 }
 
+// POST /api/admin/project/:id — rename a project and edit its details.
+func (a *App) UpdateProjectHandler(c echo.Context) error {
+	ctx := c.Request().Context()
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest)
+	}
+	name := strings.TrimSpace(c.FormValue("name"))
+	if name == "" {
+		return c.String(http.StatusBadRequest, "Project name is required.")
+	}
+	opt := func(f string) *string {
+		if v := strings.TrimSpace(c.FormValue(f)); v != "" {
+			return &v
+		}
+		return nil
+	}
+	scope := strings.TrimSpace(c.FormValue("scope"))
+	switch scope {
+	case "", "PV", "BESS", "PV + BESS":
+	default:
+		scope = ""
+	}
+	d := ProjectDetails{
+		Customer:       strings.TrimSpace(c.FormValue("customer")),
+		Scope:          scope,
+		SystemSize:     strings.TrimSpace(c.FormValue("system_size")),
+		ProjectManager: strings.TrimSpace(c.FormValue("project_manager")),
+	}
+	project, err := a.db.UpdateProject(ctx, id, name, opt("address"), opt("description"), d)
+	if err != nil {
+		log.Printf("update project %d: %v", id, err)
+		return c.String(http.StatusInternalServerError, "Could not save the project.")
+	}
+	ap := AdminProject{Project: *project, ProjectDetails: d, PhotoCount: a.db.PhotoCountForProject(ctx, id)}
+	return renderFragment(c, "project-item", ap)
+}
+
 func (a *App) ToggleProject(c echo.Context) error {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -459,7 +497,7 @@ func (a *App) ToggleProject(c echo.Context) error {
 	}
 
 	count := a.db.PhotoCountForProject(c.Request().Context(), id)
-	ap := AdminProject{Project: *project, PhotoCount: count}
+	ap := AdminProject{Project: *project, ProjectDetails: a.db.GetProjectDetails(c.Request().Context(), id), PhotoCount: count}
 	return renderFragment(c, "project-item", ap)
 }
 

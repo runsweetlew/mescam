@@ -120,6 +120,13 @@ func (a *App) PrintInspectionPage(c echo.Context) error {
 		host = c.Request().Host
 	}
 
+	templateName := ""
+	if checklist.Inspection.TemplateID != nil {
+		if t, err := a.db.GetInspectionTemplateByID(ctx, *checklist.Inspection.TemplateID); err == nil && t != nil {
+			templateName = t.Name
+		}
+	}
+
 	c.Response().Header().Set("Content-Type", "text/html; charset=utf-8")
-	return c.HTML(http.StatusOK, renderPrintHTML(checklist, photosByItem, host))
+	return c.HTML(http.StatusOK, renderPrintHTML(checklist, photosByItem, host, templateName))
 }

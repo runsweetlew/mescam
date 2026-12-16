@@ -514,10 +514,11 @@ func renderProgressBarHTML(stats InspectionStats) string {
 				<span class="text-green-600">✓ %d pass</span>
 				<span class="text-red-600">✗ %d fail</span>
 				<span class="text-amber-600">⚠ %d attention</span>
+				<span class="text-gray-500">– %d N/A</span>
 			</div>
 		</div>
 	`, stats.Completed, stats.Total, stats.ProgressPct, stats.ProgressPct,
-		stats.Passed, stats.Failed, stats.NeedsAttention)
+		stats.Passed, stats.Failed, stats.NeedsAttention, stats.NotApplicable)
 }
 
 // renderChecklistItemHTML produces the HTML for a single checklist item row.
@@ -555,8 +556,8 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 			postStatus = "clear"
 		}
 		return fmt.Sprintf(
-			`<button hx-post="%s" hx-vals='{"status":"%s"}' hx-target="#%s" hx-swap="outerHTML" class="%s">%s %s</button>`,
-			statusEndpoint, postStatus, itemDivID, btnClass, icon, label,
+			`<button type="button" data-status="%s" hx-post="%s" hx-vals='{"status":"%s"}' hx-target="#%s" hx-swap="outerHTML" hx-sync="closest div:replace" class="%s">%s %s</button>`,
+			status, statusEndpoint, postStatus, itemDivID, btnClass, icon, label,
 		)
 	}
 
@@ -618,12 +619,15 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 		borderClass = "border-red-200 bg-red-50/30"
 	} else if currentStatus == "needs_attention" {
 		borderClass = "border-amber-200 bg-amber-50/30"
+	} else if currentStatus == "na" {
+		borderClass = "border-gray-200 bg-gray-50"
 	}
 
 	statusRowHTML := ""
 	if !photoOnly {
 		statusRowHTML = fmt.Sprintf(`
-			<div class="flex gap-2 mt-2.5">
+			<div class="flex flex-wrap gap-2 mt-2.5">
+				%s
 				%s
 				%s
 				%s
@@ -631,6 +635,7 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 			statusBtn("pass", "Pass", "text-green-700", "bg-green-100 ring-green-400", "✓"),
 			statusBtn("fail", "Fail", "text-red-700", "bg-red-100 ring-red-400", "✗"),
 			statusBtn("needs_attention", "Attention", "text-amber-700", "bg-amber-100 ring-amber-400", "⚠"),
+			statusBtn("na", "N/A", "text-gray-700", "bg-gray-200 ring-gray-400", "–"),
 		)
 	}
 
