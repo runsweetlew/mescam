@@ -1,5 +1,5 @@
-{{define "title"}}{{.Template.Name}} — Inspection Template — DukeCam{{end}}
-{{define "header_right"}}<a href="/admin/inspections" class="text-duke-light hover:text-white transition-colors">← Templates</a>{{end}}
+{{define "title"}}{{.Template.Name}} — Inspection Template — MESCam{{end}}
+{{define "header_right"}}<a href="/admin/inspections" class="text-mes-mist hover:text-white transition-colors">← Templates</a>{{end}}
 
 {{define "content"}}
 <div class="max-w-4xl mx-auto p-4 space-y-6">
@@ -12,7 +12,7 @@
     <!-- Categories & Items -->
     <div class="space-y-4">
         <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-duke-dark">📋 Categories & Checklist Items</h2>
+            <h2 class="text-base font-bold text-mes-ink">📋 Categories & Checklist Items</h2>
             <span class="text-xs text-gray-400">Drag to reorder (coming soon)</span>
         </div>
 
@@ -30,9 +30,9 @@
                   hx-on::after-request="if(event.detail.successful) this.reset()"
                   class="flex gap-2">
                 <input name="name" placeholder="New category name (e.g., Kitchen, Bathroom, Exterior...)" required
-                       class="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-duke-teal focus:outline-none">
+                       class="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-mes-primary focus:outline-none">
                 <button type="submit"
-                        class="px-4 py-2.5 bg-duke-teal text-white rounded-lg font-semibold hover:bg-duke-dark transition-colors whitespace-nowrap text-sm">
+                        class="px-4 py-2.5 bg-mes-primary text-white rounded-lg font-semibold hover:bg-mes-hover transition-colors whitespace-nowrap text-sm">
                     + Add Category
                 </button>
             </form>

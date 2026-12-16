@@ -1,0 +1,41 @@
+# BASTIAT deployment: mescam.lewbutler.com (dedicated Cloudflare tunnel -> 127.0.0.1:3114)
+# Secrets live in .env on the server (POSTGRES_PASSWORD), never committed.
+services:
+  mescam:
+    build: .
+    container_name: mescam
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3114:4010"
+    environment:
+      - DATABASE_URL=postgres://mescam:${POSTGRES_PASSWORD}@db:5432/mescam?sslmode=disable
+      - STORAGE_PATH=/data/photos
+      - THUMB_PATH=/data/thumbs
+      - BASE_URL=https://mescam.lewbutler.com
+      - MAX_UPLOAD_MB=50
+      - PORT=4010
+    volumes:
+      - mescam-photos:/data
+
+  db:
+    image: postgres:16-alpine
+    container_name: mescam-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=mescam
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=mescam
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mescam -d mescam"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - mescam-pg:/var/lib/postgresql/data
+
+volumes:
+  mescam-photos:
+  mescam-pg:

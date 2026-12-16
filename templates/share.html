@@ -1,8 +1,8 @@
-{{define "title"}}{{.Project.Name}} — DukeCam{{end}}
+{{define "title"}}{{.Project.Name}} — MESCam{{end}}
 
 {{define "head"}}
 <!-- OG Meta Tags for sharing -->
-<meta property="og:title" content="{{.Project.Name}} — DukeCam">
+<meta property="og:title" content="{{.Project.Name}} — MESCam">
 <meta property="og:description" content="{{.PhotoCount}} construction photos{{if .Project.Address}} at {{deref .Project.Address}}{{end}}">
 {{if .FirstThumbURL}}<meta property="og:image" content="{{.FirstThumbURL}}">{{end}}
 <meta property="og:url" content="{{.BaseURL}}/share/{{.Project.Slug}}">
@@ -14,7 +14,7 @@
 {{define "content"}}
 <!-- Project Header -->
 <div class="bg-white px-5 py-4 border-b border-gray-200">
-    <h1 class="text-xl font-bold text-duke-dark">{{.Project.Name}}</h1>
+    <h1 class="text-xl font-bold text-mes-ink">{{.Project.Name}}</h1>
     {{if .Project.Address}}<p class="text-sm text-gray-500 mt-0.5">{{deref .Project.Address}}</p>{{end}}
     <p class="text-sm text-gray-400 mt-1">{{.PhotoCount}} photos</p>
 </div>
@@ -24,8 +24,8 @@
     {{if .DayGroups}}
     {{range $dg := .DayGroups}}
     <div class="mb-6">
-        <div class="flex items-center justify-between py-3 border-b-2 border-duke-teal mb-3">
-            <span class="text-base font-bold text-duke-dark">{{$dg.Label}}</span>
+        <div class="flex items-center justify-between py-3 border-b-2 border-mes-primary mb-3">
+            <span class="text-base font-bold text-mes-ink">{{$dg.Label}}</span>
             <span class="text-sm text-gray-500 font-semibold">{{len $dg.Photos}} photos</span>
         </div>
         <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
@@ -40,7 +40,7 @@
                     {{if eq (deref .Tag) "before"}}bg-cyan-500{{end}}
                     {{if eq (deref .Tag) "after"}}bg-green-500{{end}}
                     {{if eq (deref .Tag) "issue"}}bg-red-500{{end}}
-                    {{if eq (deref .Tag) "progress"}}bg-duke-teal{{end}}
+                    {{if eq (deref .Tag) "progress"}}bg-mes-primary{{end}}
                 ">{{deref .Tag}}</span>
                 {{end}}
                 <div class="absolute bottom-0 inset-x-0 px-2 py-1.5 bg-gradient-to-t from-black/70 to-transparent text-white text-[11px] font-semibold hidden sm:block">

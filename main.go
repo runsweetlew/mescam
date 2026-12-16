@@ -62,10 +62,10 @@ func loadConfig() Config {
 		maxMB = v
 	}
 	return Config{
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://trevor@localhost:5432/dukecam"),
+		DatabaseURL: getEnv("DATABASE_URL", "postgres://postgres@localhost:5432/mescam"),
 		StoragePath: getEnv("STORAGE_PATH", "/data/photos"),
 		ThumbPath:   getEnv("THUMB_PATH", "/data/thumbs"),
-		BaseURL:     getEnv("BASE_URL", "https://dukecam.thomasduke.io"),
+		BaseURL:     getEnv("BASE_URL", "https://mescam.lewbutler.com"),
 		MaxUploadMB: maxMB,
 		Port:        port,
 		FyxtURL:         getEnv("FYXT_URL", "https://open.apifyxt.com"),
@@ -73,7 +73,7 @@ func loadConfig() Config {
 		FyxtSchema:      getEnv("FYXT_SCHEMA", "thomasduke"),
 		PropertyOSURL:   getEnv("PROPERTYOS_URL", "http://localhost:4125"),
 		PropertyOSToken: getEnv("PROPERTYOS_TOKEN", ""),
-		IngestToken:     getEnv("DUKECAM_INGEST_TOKEN", ""),
+		IngestToken:     getEnv("MESCAM_INGEST_TOKEN", ""),
 		POSDatabaseURL:  getEnv("POS_DB_URL", ""),
 	}
 }
@@ -313,7 +313,7 @@ func main() {
 	// expected signal from e.Shutdown below, so it is not fatal.
 	go func() {
 		addr := fmt.Sprintf(":%d", cfg.Port)
-		log.Printf("DukeCam starting on %s", addr)
+		log.Printf("MESCam starting on %s", addr)
 		if err := e.Start(addr); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("server failed to start: %v", err)
 		}

@@ -21,8 +21,8 @@ func TestAppCreateZZ(t *testing.T) {
 	defer cancel()
 	id, err := c.CreateJob(ctx, fyxtAppJob{
 		PropertyID:  "34ca0b53-21b6-427b-9e94-0f14a0233ea6",
-		Title:       "DukeCam safe-API test",
-		Description: "Created by DukeCam's app-API test. Cancelled immediately. Not a real request.",
+		Title:       "MESCam safe-API test",
+		Description: "Created by MESCam's app-API test. Cancelled immediately. Not a real request.",
 		Priority:    "Low",
 		Address:     "ZZ-Test sandbox",
 		Location:    "test",
@@ -31,7 +31,7 @@ func TestAppCreateZZ(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("created ZZ-Test job #%d", id)
-	if err := c.CancelJob(ctx, id, "DukeCam safe-API test, cancelled immediately"); err != nil {
+	if err := c.CancelJob(ctx, id, "MESCam safe-API test, cancelled immediately"); err != nil {
 		t.Fatalf("created #%d but cancel failed: %v", id, err)
 	}
 }

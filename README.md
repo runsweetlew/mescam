@@ -1,4 +1,6 @@
-# DukeCam
+# MESCam
+
+MARS Energy Solutions' self-hosted construction photo documentation, forked from [Thomas-Duke-Co/dukecam](https://github.com/Thomas-Duke-Co/dukecam) and rebranded to the MARS design system.
 
 Self-hosted construction photo documentation. A drop-in replacement for [CompanyCam](https://companycam.com) with **zero per-user fees**.
 
@@ -31,19 +33,24 @@ docker compose up --build
 
 ## Deployment
 
+Hosted on BASTIAT at https://mescam.lewbutler.com (Docker, own Postgres, dedicated Cloudflare tunnel).
+
 ```bash
-# Sync to Framework and rebuild
-rsync -avz --delete --exclude .git \
-  ~/claudecode/projects/dukecam/ framework-remote:/opt/apps/dukecam/
-ssh framework-remote "cd /opt/apps/dukecam && docker compose up -d --build"
+rsync -az --delete --exclude .git --exclude .env --exclude data \
+  ./ bastiat-cf:~/deploy/mescam/
+ssh bastiat-cf "cd ~/deploy/mescam && docker compose -f docker-compose.bastiat.yml up -d --build"
 ```
+
+## Branding
+
+MARS Energy design system (UI): ink `#1F1F1F`, warm off-white `#FBFAF8`, rust `#CE5A2C` as the single accent per screen, warm neutrals (Tailwind `gray` is remapped), KP Spatial 400/500 only. Tokens live in the Tailwind config in `templates/base.html`. KP Spatial files are trial cuts: license retail before a production release.
 
 ## Architecture
 
 Single Go binary + PostgreSQL. No JavaScript build step. Templates are server-rendered HTML with Tailwind CSS (CDN) and vanilla JS.
 
 ```
-dukecam (Go binary)
+mescam (Go binary)
 ├── Echo HTTP server (:4010)
 ├── PostgreSQL (photos, projects, workers)
 ├── /data/photos/{slug}/{YYYY}/{MM}/{DD}/  ← full-size images
@@ -67,14 +74,14 @@ Decode JPEG/PNG → Auto-orient via EXIF → Extract GPS/timestamp
 
 ```yaml
 services:
-  dukecam:
+  mescam:
     build: .
-    container_name: dukecam
+    container_name: mescam
     restart: unless-stopped
     ports:
       - "4010:4010"
     environment:
-      - DATABASE_URL=postgres://user:pass@db:5432/dukecam
+      - DATABASE_URL=postgres://user:pass@db:5432/mescam
       - STORAGE_PATH=/data/photos
       - THUMB_PATH=/data/thumbs
       - BASE_URL=https://photos.example.com
@@ -88,7 +95,7 @@ services:
     environment:
       - POSTGRES_USER=user
       - POSTGRES_PASSWORD=pass
-      - POSTGRES_DB=dukecam
+      - POSTGRES_DB=mescam
     volumes:
       - pg-data:/var/lib/postgresql/data
 
@@ -107,9 +114,9 @@ docker compose up -d
 
 ```bash
 # Requires Go 1.23+ and a PostgreSQL database
-export DATABASE_URL="postgres://user:pass@localhost:5432/dukecam"
-go build -o dukecam .
-./dukecam
+export DATABASE_URL="postgres://user:pass@localhost:5432/mescam"
+go build -o mescam .
+./mescam
 ```
 
 ## Configuration
@@ -118,10 +125,10 @@ All configuration is via environment variables:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `DATABASE_URL` | `postgres://...@localhost:5432/dukecam` | PostgreSQL connection string |
+| `DATABASE_URL` | `postgres://...@localhost:5432/mescam` | PostgreSQL connection string |
 | `STORAGE_PATH` | `/data/photos` | Where full-size photos are stored |
 | `THUMB_PATH` | `/data/thumbs` | Where thumbnails are stored |
-| `BASE_URL` | `https://dukecam.thomasduke.io` | Public URL (for QR codes and share links) |
+| `BASE_URL` | `https://mescam.lewbutler.com` | Public URL (for QR codes and share links) |
 | `MAX_UPLOAD_MB` | `50` | Maximum upload size per file |
 | `PORT` | `4010` | HTTP server port |
 
@@ -188,7 +195,7 @@ Tables are created automatically on first run.
 
 CompanyCam charges **$37/user/month**. For a 14-person team, that's **$6,276/year** for features you can self-host for free.
 
-DukeCam matches the core workflow — upload, organize, share — without the SaaS tax. No per-user fees means your team can grow without the bill growing with it.
+MESCam matches the core workflow — upload, organize, share — without the SaaS tax. No per-user fees means your team can grow without the bill growing with it.
 
 ## License
 

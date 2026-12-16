@@ -226,7 +226,7 @@ func (a *App) UploadPhoto(c echo.Context) error {
 	// stamped with building_id/unit_id/scope so PropertyOS surfaces it on the
 	// right building/suite (PropertyOS lists photos by building_id, across
 	// projects). It stays in the project it was shot in; only building-first
-	// uploads (no project_id, native app) are routed to the building's DukeCam
+	// uploads (no project_id, native app) are routed to the building's MESCam
 	// project, created on demand.
 	var buildingID, unitID *int
 	var scope *string
@@ -358,7 +358,7 @@ func (a *App) CreateProject(c echo.Context) error {
 		return c.String(http.StatusBadRequest, "Project name is required.")
 	}
 	// Slug is optional in the form — auto-derive it from the name when blank so
-	// users don't have to hand-invent a unique identifier. (DukeCam "add project"
+	// users don't have to hand-invent a unique identifier. (MESCam "add project"
 	// used to silently fail on slug collisions — Paul MacVicar, 2026-06-29.)
 	if slug == "" {
 		slug = slugify(name)

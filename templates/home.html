@@ -1,13 +1,13 @@
-{{define "title"}}DukeCam{{end}}
+{{define "title"}}MESCam{{end}}
 
-{{define "header_right"}}<a href="/admin" class="text-duke-light hover:text-white transition-colors">Admin</a>{{end}}
+{{define "header_right"}}<a href="/admin" class="text-mes-mist hover:text-white transition-colors">Admin</a>{{end}}
 
 {{define "content"}}
 <!-- Tab Navigation -->
 <div class="bg-white border-b border-gray-200 sticky top-[52px] z-40">
     <div class="flex">
         <button id="tab-btn-projects" onclick="switchTab('projects')"
-                class="flex-1 py-3 text-center text-sm font-semibold transition-colors border-b-2 border-duke-teal text-duke-dark">
+                class="flex-1 py-3 text-center text-sm font-semibold transition-colors border-b-2 border-mes-primary text-mes-ink">
             📷 Projects
         </button>
         <button id="tab-btn-inspections" onclick="switchTab('inspections')"
@@ -35,7 +35,7 @@
 
         <!-- Info -->
         <div class="flex-1 min-w-0">
-            <div class="text-[17px] font-bold text-duke-dark leading-snug">{{$ps.Project.Name}}</div>
+            <div class="text-[17px] font-bold text-mes-ink leading-snug">{{$ps.Project.Name}}</div>
             <div class="text-sm text-gray-500 leading-snug">{{deref $ps.Project.Address}}</div>
             <div class="text-xs text-gray-400 mt-0.5">
                 {{if $ps.LastUpdated}}Updated {{formatDateTime $ps.LastUpdated}}{{end}}
@@ -46,14 +46,14 @@
         <div class="flex gap-6 flex-shrink-0">
             <div class="text-center">
                 <div class="text-[11px] text-gray-500 uppercase tracking-wide">Photos</div>
-                <div class="text-2xl font-bold text-duke-dark">{{$ps.PhotoCount}}</div>
+                <div class="text-2xl font-bold text-mes-ink">{{$ps.PhotoCount}}</div>
             </div>
             {{if $ps.RecentWorkers}}
             <div class="text-center">
                 <div class="text-[11px] text-gray-500 uppercase tracking-wide">Team</div>
                 <div class="flex gap-1 justify-center mt-1 flex-wrap">
                     {{range $ps.RecentWorkers}}
-                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-duke-teal text-white text-[11px] font-bold">{{initials .}}</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-mes-primary text-white text-[11px] font-bold">{{initials .}}</span>
                     {{end}}
                 </div>
             </div>
@@ -70,7 +70,7 @@
 
         <!-- Share button -->
         <div onclick="event.preventDefault(); event.stopPropagation(); copyShareLink('{{$ps.Project.Slug}}', '{{$ps.Project.Name}}')"
-             class="flex-shrink-0 w-10 h-10 flex items-center justify-center border-2 border-gray-200 rounded-lg text-lg cursor-pointer hover:border-duke-teal transition-colors">
+             class="flex-shrink-0 w-10 h-10 flex items-center justify-center border-2 border-gray-200 rounded-lg text-lg cursor-pointer hover:border-mes-primary transition-colors">
             🔗
         </div>
     </a>
@@ -80,7 +80,7 @@
 <div class="text-center py-16 text-gray-500">
     <div class="text-5xl mb-3">📷</div>
     <p class="text-lg">No projects yet.</p>
-    <p class="mt-2 text-sm">Go to <a href="/admin" class="text-duke-teal font-semibold">Admin</a> to create one.</p>
+    <p class="mt-2 text-sm">Go to <a href="/admin" class="text-mes-primary font-semibold">Admin</a> to create one.</p>
 </div>
 {{end}}
 </div>
@@ -101,8 +101,8 @@
                 hx-trigger="change"
                 name="property_id"
                 class="w-full pl-9 pr-8 py-2.5 border-2 border-gray-200 rounded-xl text-sm font-medium
-                       text-duke-dark bg-white appearance-none cursor-pointer
-                       focus:border-duke-teal focus:outline-none transition-colors">
+                       text-mes-ink bg-white appearance-none cursor-pointer
+                       focus:border-mes-primary focus:outline-none transition-colors">
             <option value="all">All Properties</option>
             {{range .Properties}}
             <option value="{{.ID}}">{{.Name}}</option>
@@ -135,7 +135,7 @@
 
         <!-- Info -->
         <div class="flex-1 min-w-0">
-            <div class="text-[17px] font-bold text-duke-dark truncate">{{$insp.PropertyName}}</div>
+            <div class="text-[17px] font-bold text-mes-ink truncate">{{$insp.PropertyName}}</div>
             <div class="text-sm text-gray-500 truncate">{{$insp.TemplateName}}</div>
             <div class="text-xs text-gray-400 mt-0.5">
                 {{if $insp.InspectorName}}by {{$insp.InspectorName}} · {{end}}{{$insp.StatusLabel}}
@@ -145,9 +145,9 @@
         <!-- Progress -->
         <div class="flex-shrink-0 text-center w-16">
             <div class="text-[11px] text-gray-500 uppercase tracking-wide">Done</div>
-            <div class="text-lg font-bold text-duke-dark">{{$insp.CompletedCount}}/{{$insp.TotalCount}}</div>
+            <div class="text-lg font-bold text-mes-ink">{{$insp.CompletedCount}}/{{$insp.TotalCount}}</div>
             <div class="w-full bg-gray-200 rounded-full h-1.5 mt-1">
-                <div class="h-1.5 rounded-full {{if eq $insp.Status "completed"}}bg-green-500{{else}}bg-duke-teal{{end}}"
+                <div class="h-1.5 rounded-full {{if eq $insp.Status "completed"}}bg-green-500{{else}}bg-mes-primary{{end}}"
                      style="width: {{$insp.ProgressPct}}%"></div>
             </div>
         </div>
@@ -207,7 +207,7 @@
 
 <!-- New Inspection FAB -->
 <a href="/inspections/new"
-   class="fixed bottom-6 right-6 w-14 h-14 bg-duke-teal hover:bg-duke-dark text-white rounded-full shadow-lg flex items-center justify-center transition-colors z-30">
+   class="fixed bottom-6 right-6 w-14 h-14 bg-mes-rust hover:bg-mes-rust-hover text-white rounded-full shadow-lg flex items-center justify-center transition-colors z-30">
     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
 </a>
 </div>
@@ -224,7 +224,7 @@ function switchTab(tab) {
     });
     // Deactivate all tab buttons
     document.querySelectorAll('[id^="tab-btn-"]').forEach(function(btn) {
-        btn.classList.remove('border-duke-teal', 'text-duke-dark');
+        btn.classList.remove('border-mes-primary', 'text-mes-ink');
         btn.classList.add('border-transparent', 'text-gray-400');
     });
     // Show selected panel
@@ -232,7 +232,7 @@ function switchTab(tab) {
     // Activate selected button
     var btn = document.getElementById('tab-btn-' + tab);
     btn.classList.remove('border-transparent', 'text-gray-400');
-    btn.classList.add('border-duke-teal', 'text-duke-dark');
+    btn.classList.add('border-mes-primary', 'text-mes-ink');
     // Update URL without reload
     var url = new URL(window.location);
     if (tab === 'projects') {
@@ -255,7 +255,7 @@ function switchTab(tab) {
 function copyShareLink(slug, name) {
     var url = window.location.origin + '/share/' + slug;
     if (navigator.share) {
-        navigator.share({ title: name + ' — DukeCam', url: url });
+        navigator.share({ title: name + ' — MESCam', url: url });
     } else if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(function() {
             showToast('Share link copied!', 'success');
@@ -271,7 +271,7 @@ function showToast(message, type) {
     toast.className = 'toast pointer-events-auto px-5 py-3 rounded-lg text-sm font-semibold shadow-lg ' +
         (type === 'success' ? 'bg-green-600 text-white' :
          type === 'error' ? 'bg-red-600 text-white' :
-         'bg-duke-dark text-white');
+         'bg-mes-ink text-white');
     toast.textContent = message;
     container.appendChild(toast);
     requestAnimationFrame(function() { toast.classList.add('show'); });

@@ -1,5 +1,5 @@
 /**
- * DukeCam Service Worker v2.0.0
+ * MESCam Service Worker v2.0.0
  *
  * Full offline PWA support:
  * - Precaches app shell (JS, CSS, icons, key pages)
@@ -9,7 +9,7 @@
  */
 
 const SW_VERSION = '2.3.0';
-const CACHE_NAME = `dukecam-v${SW_VERSION}`;
+const CACHE_NAME = `mescam-v${SW_VERSION}`;
 
 // App shell — precached on install. upload.js carries an explicit version
 // query so bumping SW_VERSION forces a fresh fetch (the previous version's
@@ -22,8 +22,8 @@ const PRECACHE_URLS = [
     '/static/js/upload.js?v=9',
     '/static/js/inspection-offline.js',
     '/static/js/inspection_sync.js',
-    '/static/img/tduke-logo.png',
-    '/static/img/tduke-favicon.jpg',
+    '/static/img/mars-logo-white.png',
+    '/static/img/mes-icon-192.png',
     '/static/img/icon-512.png',
     '/static/manifest.json',
     '/offline',
@@ -51,7 +51,7 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames
-                    .filter((name) => name.startsWith('dukecam-') && name !== CACHE_NAME)
+                    .filter((name) => name.startsWith('mescam-') && name !== CACHE_NAME)
                     .map((name) => {
                         console.log(`[SW] Deleting old cache: ${name}`);
                         return caches.delete(name);
@@ -204,13 +204,13 @@ self.addEventListener('sync', (event) => {
  * item.fileName, item.projectId... so it posted new Blob([undefined]) - the 9
  * bytes "undefined" - tagged to the picked building, and marked the item
  * 'uploaded' so the page could skip it. Two uploaders on one queue also raced
- * (12 junk "photos", Aug-Oct 2026). Now it only wakes any open DukeCam page,
+ * (12 junk "photos", Aug-Oct 2026). Now it only wakes any open MESCam page,
  * which resumes its own queue; a closed page resumes on next open.
  */
 async function doPhotoUploadSync() {
     const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const page of pages) {
-        page.postMessage({ type: 'dukecam-process-queue' });
+        page.postMessage({ type: 'mescam-process-queue' });
     }
     console.log(`[SW] photo-upload-sync: woke ${pages.length} page(s)`);
 }
@@ -219,7 +219,7 @@ async function doPhotoUploadSync() {
  * Perform background sync for inspection data.
  */
 async function doBackgroundSync() {
-    const DB_NAME = 'dukecam';
+    const DB_NAME = 'mescam';
     const DB_VERSION = 3;
     const DRAFT_STORE = 'inspection_drafts';
     const PHOTO_STORE = 'inspection_photos';

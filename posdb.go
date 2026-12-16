@@ -104,7 +104,7 @@ func (p *POSDB) ListUnits(ctx context.Context, buildingID int) ([]POSUnit, error
 	return out, rows.Err()
 }
 
-// PropertyName returns a building's name (for get-or-create of its DukeCam project).
+// PropertyName returns a building's name (for get-or-create of its MESCam project).
 func (p *POSDB) PropertyName(ctx context.Context, buildingID int) (string, error) {
 	var name string
 	err := p.pool.QueryRow(ctx, `SELECT name FROM buildings WHERE id=$1`, buildingID).Scan(&name)

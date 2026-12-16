@@ -100,7 +100,7 @@ func renderShareItemHTML(item InspectionChecklistItem, photos []InspectionPhoto)
 		for _, p := range photos {
 			ph.WriteString(fmt.Sprintf(
 				`<button type="button" onclick="openShareLightbox(%d, '%s')" data-photo-id="%d"
-					class="flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 hover:border-duke-teal focus:outline-none focus:ring-2 focus:ring-duke-teal/50 transition-colors">
+					class="flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 hover:border-mes-primary focus:outline-none focus:ring-2 focus:ring-mes-primary/50 transition-colors">
 					<img src="/api/inspections/photos/%d/thumb" alt="Photo" loading="lazy" class="w-16 h-16 object-cover"/>
 				</button>`,
 				p.ID, galleryID, p.ID, p.ID,
@@ -114,7 +114,7 @@ func renderShareItemHTML(item InspectionChecklistItem, photos []InspectionPhoto)
 		<div class="border rounded-xl p-3 %s">
 			<div class="flex items-start justify-between gap-2">
 				<div class="flex-1 min-w-0">
-					<span class="text-sm font-medium text-duke-dark">%s</span>%s
+					<span class="text-sm font-medium text-mes-ink">%s</span>%s
 					%s
 					%s
 				</div>
@@ -180,18 +180,18 @@ func renderPrintHTML(checklist *InspectionChecklist, photosByItem *PhotosByItemR
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a1a;background:#fff;padding:24px;max-width:860px;margin:0 auto}
 .no-print{margin-bottom:20px}
 @media print{.no-print{display:none!important}}
-.print-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;background:#006778;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
-.print-btn:hover{background:#023645}
-.report-header{border-bottom:3px solid #006778;padding-bottom:16px;margin-bottom:20px}
-.report-header h1{font-size:22px;font-weight:700;color:#023645}
+.print-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;background:#1F1F1F;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.print-btn:hover{background:#1F1F1F}
+.report-header{border-bottom:3px solid #CE5A2C;padding-bottom:16px;margin-bottom:20px}
+.report-header h1{font-size:22px;font-weight:700;color:#1F1F1F}
 .report-meta{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;color:#555;font-size:12px}
 .stats-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
 .stat-box{border:1px solid #e5e7eb;border-radius:8px;padding:10px 16px;text-align:center;min-width:76px}
 .stat-box .val{font-size:20px;font-weight:700}
 .stat-box .lbl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.05em}
-.stat-pass .val{color:#15803d}.stat-fail .val{color:#b91c1c}.stat-attn .val{color:#d97706}.stat-total .val{color:#023645}
+.stat-pass .val{color:#15803d}.stat-fail .val{color:#b91c1c}.stat-attn .val{color:#d97706}.stat-total .val{color:#1F1F1F}
 .category{margin-bottom:24px}
-.category h2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#023645;border-bottom:2px solid #006778;padding-bottom:5px;margin-bottom:10px}
+.category h2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1F1F1F;border-bottom:2px solid #1F1F1F;padding-bottom:5px;margin-bottom:10px}
 .items{display:flex;flex-direction:column;gap:8px}
 .item{border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;page-break-inside:avoid}
 .item.pass{border-color:#bbf7d0;background:#f0fdf4}
@@ -237,7 +237,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 </div>
 %s
 <div class="report-footer">
-  <span>DukeCam Inspection Report · %s</span>
+  <span>MESCam Inspection Report · %s</span>
   <span>https://%s/inspection/%d</span>
 </div>
 </body></html>`,

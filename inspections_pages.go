@@ -149,15 +149,15 @@ func (a *App) SearchPropertiesHTML(c echo.Context) error {
 		}
 		sb.WriteString(fmt.Sprintf(`
 		<button onclick="selectProperty(%d, '%s', %d, 0, '%s')"
-				class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 hover:border-duke-teal hover:shadow-sm transition-all active:scale-[0.98]">
+				class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 hover:border-mes-primary hover:shadow-sm transition-all active:scale-[0.98]">
 			<div class="flex items-center gap-3">
-				<div class="w-10 h-10 rounded-lg bg-duke-teal/10 flex items-center justify-center flex-shrink-0">
-					<svg class="w-5 h-5 text-duke-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<div class="w-10 h-10 rounded-lg bg-mes-primary/10 flex items-center justify-center flex-shrink-0">
+					<svg class="w-5 h-5 text-mes-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
 					</svg>
 				</div>
 				<div class="flex-1 min-w-0">
-					<div class="font-semibold text-duke-dark text-sm">%s</div>
+					<div class="font-semibold text-mes-ink text-sm">%s</div>
 					<div class="text-xs text-gray-400">%s</div>
 				</div>
 				<svg class="w-5 h-5 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -324,7 +324,7 @@ func (a *App) FilterInspectionsHTML(c echo.Context) error {
 			statusSVG = `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>`
 		}
 
-		progressBarClass := "bg-duke-teal"
+		progressBarClass := "bg-mes-primary"
 		if insp.Status == "completed" {
 			progressBarClass = "bg-green-500"
 		}
@@ -333,13 +333,13 @@ func (a *App) FilterInspectionsHTML(c echo.Context) error {
 		<a href="/inspection/%d" class="flex items-center gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition-colors no-underline text-inherit">
 			<div class="w-14 h-14 min-w-[3.5rem] rounded-lg flex items-center justify-center flex-shrink-0 %s">%s</div>
 			<div class="flex-1 min-w-0">
-				<div class="text-[17px] font-bold text-duke-dark leading-snug">%s</div>
+				<div class="text-[17px] font-bold text-mes-ink leading-snug">%s</div>
 				<div class="text-sm text-gray-500 leading-snug">%s</div>
 				<div class="text-xs text-gray-400 mt-0.5">%s%s</div>
 			</div>
 			<div class="flex-shrink-0 text-center w-16">
 				<div class="text-[11px] text-gray-500 uppercase tracking-wide">Done</div>
-				<div class="text-lg font-bold text-duke-dark">%d/%d</div>
+				<div class="text-lg font-bold text-mes-ink">%d/%d</div>
 				<div class="w-full bg-gray-200 rounded-full h-1.5 mt-1">
 					<div class="h-1.5 rounded-full %s" style="width: %d%%"></div>
 				</div>

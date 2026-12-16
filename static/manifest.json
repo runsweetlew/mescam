@@ -1,19 +1,19 @@
 {
-    "name": "DukeCam",
-    "short_name": "DukeCam",
-    "description": "Construction photo documentation for Thomas Duke Company",
+    "name": "MESCam",
+    "short_name": "MESCam",
+    "description": "Construction photo documentation for MARS Energy Solutions",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait-primary",
-    "background_color": "#023645",
-    "theme_color": "#023645",
+    "background_color": "#FBFAF8",
+    "theme_color": "#1F1F1F",
     "categories": ["business", "productivity"],
     "icons": [
         {
-            "src": "/static/img/tduke-favicon.jpg",
+            "src": "/static/img/mes-icon-192.png",
             "sizes": "192x192",
-            "type": "image/jpeg",
+            "type": "image/png",
             "purpose": "any"
         },
         {

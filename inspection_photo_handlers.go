@@ -477,7 +477,7 @@ func renderItemPhotosHTML(photos []InspectionPhoto) string {
 	sb.WriteString(`<div class="flex gap-2 mt-2 overflow-x-auto pb-1 -mx-1 px-1">`)
 	for _, p := range photos {
 		sb.WriteString(fmt.Sprintf(
-			`<button type="button" onclick="openLightbox(%d)" class="flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 hover:border-duke-teal transition-colors focus:outline-none focus:ring-2 focus:ring-duke-teal/50">
+			`<button type="button" onclick="openLightbox(%d)" class="flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 hover:border-mes-primary transition-colors focus:outline-none focus:ring-2 focus:ring-mes-primary/50">
 				<img src="/api/inspections/photos/%d/thumb" alt="%s" loading="lazy" class="w-16 h-16 object-cover" />
 			</button>`,
 			p.ID, p.ID, escapeHTML(stringOrEmpty(p.Caption)),
@@ -495,7 +495,7 @@ func renderPhotoUploadBtnHTML(inspectionID, itemID int, isAdhoc bool) string {
 	}
 	return fmt.Sprintf(
 		`<button type="button" onclick="openPhotoCapture(%d, %d, %s)"
-			class="flex items-center gap-1 px-2 py-1.5 text-[11px] text-gray-400 hover:text-duke-teal bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors active:scale-95"
+			class="flex items-center gap-1 px-2 py-1.5 text-[11px] text-gray-400 hover:text-mes-primary bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors active:scale-95"
 			title="Attach photo">
 			<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
@@ -713,7 +713,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 
 			sb.WriteString(fmt.Sprintf(`
 				<div class="relative group">
-					<button type="button" onclick="openLightbox(%d, '%s')" data-photo-id="%d" class="block focus:outline-none focus:ring-2 focus:ring-duke-teal/50 rounded-lg">
+					<button type="button" onclick="openLightbox(%d, '%s')" data-photo-id="%d" class="block focus:outline-none focus:ring-2 focus:ring-mes-primary/50 rounded-lg">
 						<img src="%s" alt="Inspection photo"
 							class="w-16 h-16 rounded-lg object-cover border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
 							loading="lazy"/>
@@ -737,7 +737,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 	// ── Upload button (input INSIDE label + file-input-ios so iOS opens picker) + rapid shoot ──
 	sb.WriteString(fmt.Sprintf(`
 		<div class="flex items-center gap-2">
-			<label class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-duke-teal bg-duke-teal/5 hover:bg-duke-teal/10 border border-duke-teal/30 border-dashed rounded-lg cursor-pointer transition-colors active:scale-95">
+			<label class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-mes-primary bg-mes-primary/5 hover:bg-mes-primary/10 border border-mes-primary/30 border-dashed rounded-lg cursor-pointer transition-colors active:scale-95">
 				<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -753,7 +753,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 					hx-indicator="#upload-spinner-%d"/>
 			</label>
 			<button type="button" onclick="startRapidShoot(%d, %d, false)"
-				class="inline-flex items-center gap-1 px-2.5 py-2.5 text-xs font-semibold text-duke-teal bg-white hover:bg-duke-teal/5 border border-duke-teal/30 rounded-lg cursor-pointer transition-colors active:scale-95"
+				class="inline-flex items-center gap-1 px-2.5 py-2.5 text-xs font-semibold text-mes-primary bg-white hover:bg-mes-primary/5 border border-mes-primary/30 rounded-lg cursor-pointer transition-colors active:scale-95"
 				title="Rapid Shoot: keep camera open between shots">
 				<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
 					<path d="M11.983 1.907a.75.75 0 00-1.292-.657l-8.5 9.5A.75.75 0 002.75 12h6.572l-1.305 6.093a.75.75 0 001.292.657l8.5-9.5A.75.75 0 0017.25 8h-6.572l1.305-6.093z"/>
@@ -761,7 +761,7 @@ func renderPhotoGalleryHTML(inspectionID, itemID int, photos []InspectionPhoto) 
 				Rapid
 			</button>
 			<div id="upload-spinner-%d" class="htmx-indicator">
-				<svg class="animate-spin w-4 h-4 text-duke-teal" fill="none" viewBox="0 0 24 24">
+				<svg class="animate-spin w-4 h-4 text-mes-primary" fill="none" viewBox="0 0 24 24">
 					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
 					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
 				</svg>
@@ -804,7 +804,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 
 			sb.WriteString(fmt.Sprintf(`
 				<div class="relative group">
-					<button type="button" onclick="openLightbox(%d, '%s')" data-photo-id="%d" class="block focus:outline-none focus:ring-2 focus:ring-duke-teal/50 rounded-lg">
+					<button type="button" onclick="openLightbox(%d, '%s')" data-photo-id="%d" class="block focus:outline-none focus:ring-2 focus:ring-mes-primary/50 rounded-lg">
 						<img src="%s" alt="Inspection photo"
 							class="w-16 h-16 rounded-lg object-cover border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
 							loading="lazy"/>
@@ -828,7 +828,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 	// ── Upload button (input INSIDE label + file-input-ios so iOS opens picker) + rapid shoot ──
 	sb.WriteString(fmt.Sprintf(`
 		<div class="flex items-center gap-2">
-			<label class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-duke-teal bg-duke-teal/5 hover:bg-duke-teal/10 border border-duke-teal/30 border-dashed rounded-lg cursor-pointer transition-colors active:scale-95">
+			<label class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-mes-primary bg-mes-primary/5 hover:bg-mes-primary/10 border border-mes-primary/30 border-dashed rounded-lg cursor-pointer transition-colors active:scale-95">
 				<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -844,7 +844,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 					hx-indicator="#upload-spinner-adhoc-%d"/>
 			</label>
 			<button type="button" onclick="startRapidShoot(%d, %d, true)"
-				class="inline-flex items-center gap-1 px-2.5 py-2.5 text-xs font-semibold text-duke-teal bg-white hover:bg-duke-teal/5 border border-duke-teal/30 rounded-lg cursor-pointer transition-colors active:scale-95"
+				class="inline-flex items-center gap-1 px-2.5 py-2.5 text-xs font-semibold text-mes-primary bg-white hover:bg-mes-primary/5 border border-mes-primary/30 rounded-lg cursor-pointer transition-colors active:scale-95"
 				title="Rapid Shoot: keep camera open between shots">
 				<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
 					<path d="M11.983 1.907a.75.75 0 00-1.292-.657l-8.5 9.5A.75.75 0 002.75 12h6.572l-1.305 6.093a.75.75 0 001.292.657l8.5-9.5A.75.75 0 0017.25 8h-6.572l1.305-6.093z"/>
@@ -852,7 +852,7 @@ func renderAdhocPhotoGalleryHTML(inspectionID, adhocItemID int, photos []Inspect
 				Rapid
 			</button>
 			<div id="upload-spinner-adhoc-%d" class="htmx-indicator">
-				<svg class="animate-spin w-4 h-4 text-duke-teal" fill="none" viewBox="0 0 24 24">
+				<svg class="animate-spin w-4 h-4 text-mes-primary" fill="none" viewBox="0 0 24 24">
 					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
 					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
 				</svg>

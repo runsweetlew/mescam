@@ -1,13 +1,13 @@
-{{define "title"}}New Inspection — DukeCam{{end}}
+{{define "title"}}New Inspection — MESCam{{end}}
 
-{{define "header_right"}}<a href="/?tab=inspections" class="text-duke-light hover:text-white transition-colors">← Back</a>{{end}}
+{{define "header_right"}}<a href="/?tab=inspections" class="text-mes-mist hover:text-white transition-colors">← Back</a>{{end}}
 
 {{define "content"}}
 <!-- Step indicator -->
 <div class="bg-white border-b border-gray-200 px-4 py-3">
     <div class="flex items-center gap-2 text-sm">
-        <span id="step-indicator-template" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-duke-teal text-white text-xs font-bold">1</span>
-        <span id="step-label-template" class="font-semibold text-duke-dark">Choose Template</span>
+        <span id="step-indicator-template" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-mes-primary text-white text-xs font-bold">1</span>
+        <span id="step-label-template" class="font-semibold text-mes-ink">Choose Template</span>
         <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         <span id="step-indicator-property" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-400 text-xs font-bold">2</span>
         <span id="step-label-property" class="text-gray-400">Property</span>
@@ -19,13 +19,13 @@
 
 <!-- Step 1: Template Selection -->
 <div id="step-template" class="px-4 py-5">
-    <h2 class="text-lg font-bold text-duke-dark mb-1">What type of inspection?</h2>
+    <h2 class="text-lg font-bold text-mes-ink mb-1">What type of inspection?</h2>
     <p class="text-sm text-gray-500 mb-4">Choose a template or start blank</p>
 
     <!-- Blank inspection option -->
     <button onclick="selectTemplate(0, 'Blank Inspection')"
             id="template-card-0"
-            class="w-full text-left bg-white border-2 border-dashed border-gray-300 rounded-xl p-4 mb-3 hover:border-duke-teal hover:bg-duke-teal/5 transition-all active:scale-[0.98]">
+            class="w-full text-left bg-white border-2 border-dashed border-gray-300 rounded-xl p-4 mb-3 hover:border-mes-primary hover:bg-mes-primary/5 transition-all active:scale-[0.98]">
         <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -33,7 +33,7 @@
                 </svg>
             </div>
             <div class="flex-1 min-w-0">
-                <div class="font-semibold text-duke-dark">Blank Inspection</div>
+                <div class="font-semibold text-mes-ink">Blank Inspection</div>
                 <div class="text-xs text-gray-400">No checklist — just photos and notes</div>
             </div>
             <svg class="w-5 h-5 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -47,15 +47,15 @@
         <div>
             <button onclick="previewTemplate({{.ID}}, '{{.Name}}')"
                     id="template-card-{{.ID}}"
-                    class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-duke-teal hover:shadow-md transition-all active:scale-[0.98]">
+                    class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-mes-primary hover:shadow-md transition-all active:scale-[0.98]">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-lg bg-duke-teal/10 flex items-center justify-center flex-shrink-0">
-                        <svg class="w-6 h-6 text-duke-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-12 h-12 rounded-lg bg-mes-primary/10 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-mes-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                         </svg>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="font-semibold text-duke-dark">{{.Name}}</div>
+                        <div class="font-semibold text-mes-ink">{{.Name}}</div>
                         {{if .Description}}<div class="text-xs text-gray-500 truncate mt-0.5">{{deref .Description}}</div>{{end}}
                         <div class="flex items-center gap-3 mt-1">
                             <span class="text-xs text-gray-400">{{.CategoryCount}} categories</span>
@@ -66,9 +66,9 @@
                 </div>
             </button>
             <!-- Template preview panel (populated via HTMX when tapped) -->
-            <div id="template-preview-{{.ID}}" class="hidden mt-2 bg-white border border-duke-teal/30 rounded-xl p-4 shadow-sm">
+            <div id="template-preview-{{.ID}}" class="hidden mt-2 bg-white border border-mes-primary/30 rounded-xl p-4 shadow-sm">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-bold text-duke-dark">{{.Name}} — Preview</h3>
+                    <h3 class="text-sm font-bold text-mes-ink">{{.Name}} — Preview</h3>
                     <button onclick="collapseTemplatePreview({{.ID}})" class="text-xs text-gray-400 hover:text-gray-600">✕</button>
                 </div>
                 <div id="template-preview-content-{{.ID}}" class="text-xs text-gray-400 text-center py-2">
@@ -76,7 +76,7 @@
                     Loading...
                 </div>
                 <button onclick="selectTemplate({{.ID}}, '{{.Name}}')"
-                        class="w-full mt-3 py-2.5 bg-duke-teal hover:bg-duke-dark text-white text-sm font-bold rounded-lg transition-colors active:scale-95 flex items-center justify-center gap-2">
+                        class="w-full mt-3 py-2.5 bg-mes-primary hover:bg-mes-hover text-white text-sm font-bold rounded-lg transition-colors active:scale-95 flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     Use This Template
                 </button>
@@ -87,7 +87,7 @@
     {{else}}
     <div class="text-center py-8 text-gray-400">
         <p class="text-sm">No templates created yet.</p>
-        <p class="text-xs mt-1">An admin can create templates in <a href="/admin/inspections" class="text-duke-teal underline">Settings</a>.</p>
+        <p class="text-xs mt-1">An admin can create templates in <a href="/admin/inspections" class="text-mes-primary underline">Settings</a>.</p>
     </div>
     {{end}}
 </div>
@@ -96,17 +96,17 @@
 <div id="step-property" class="px-4 py-5 hidden">
     <div class="flex items-center justify-between mb-4">
         <div>
-            <h2 class="text-lg font-bold text-duke-dark mb-1">Select a property</h2>
-            <p class="text-sm text-gray-500">Using: <span id="selected-template-label" class="font-medium text-duke-dark"></span></p>
+            <h2 class="text-lg font-bold text-mes-ink mb-1">Select a property</h2>
+            <p class="text-sm text-gray-500">Using: <span id="selected-template-label" class="font-medium text-mes-ink"></span></p>
         </div>
-        <button onclick="goBackToTemplates()" class="text-sm text-duke-teal font-semibold hover:underline">Change</button>
+        <button onclick="goBackToTemplates()" class="text-sm text-mes-primary font-semibold hover:underline">Change</button>
     </div>
 
     <!-- Property search -->
     <div class="relative mb-4">
         <input type="text" id="property-search"
                placeholder="Search properties..."
-               class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-duke-teal focus:ring-1 focus:ring-duke-teal"
+               class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary"
                hx-get="/api/inspections/properties/search"
                hx-trigger="input changed delay:300ms, search"
                hx-target="#property-list"
@@ -127,25 +127,25 @@
 
     <!-- Unit/Suite dropdown (appears after selecting a property) -->
     <div id="unit-selection" class="hidden mt-4">
-        <div class="bg-duke-teal/5 border border-duke-teal/20 rounded-xl p-4">
+        <div class="bg-mes-primary/5 border border-mes-primary/20 rounded-xl p-4">
             <div class="flex items-center justify-between mb-2">
                 <div>
-                    <div class="text-sm font-semibold text-duke-dark" id="selected-property-label"></div>
+                    <div class="text-sm font-semibold text-mes-ink" id="selected-property-label"></div>
                     <div class="text-xs text-gray-400" id="selected-property-addr"></div>
                 </div>
-                <button onclick="clearPropertySelection()" class="text-xs text-duke-teal font-semibold hover:underline">Change</button>
+                <button onclick="clearPropertySelection()" class="text-xs text-mes-primary font-semibold hover:underline">Change</button>
             </div>
 
             <label class="block text-sm font-medium text-gray-700 mt-3 mb-1">Unit / Suite (optional)</label>
             <select id="unit-dropdown"
                     onchange="onUnitSelected()"
-                    class="w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:border-duke-teal focus:ring-1 focus:ring-duke-teal appearance-none"
+                    class="w-full px-3 py-3 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary appearance-none"
                     style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%239ca3af%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z%22 clip-rule=%22evenodd%22/%3E%3C/svg%3E'); background-position: right 0.75rem center; background-repeat: no-repeat; background-size: 1.25rem;">
                 <option value="">Loading units...</option>
             </select>
 
             <button onclick="confirmPropertyAndUnit()"
-                    class="w-full mt-3 py-3 bg-duke-teal hover:bg-duke-dark text-white font-semibold text-sm rounded-xl transition-colors active:scale-[0.98] flex items-center justify-center gap-2">
+                    class="w-full mt-3 py-3 bg-mes-primary hover:bg-mes-hover text-white font-semibold text-sm rounded-xl transition-colors active:scale-[0.98] flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 Continue
             </button>
@@ -156,8 +156,8 @@
 <!-- Step 3: Confirm & Start (loaded via HTMX) -->
 <div id="step-start" class="px-4 py-5 hidden">
     <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-duke-dark">Ready to inspect</h2>
-        <button onclick="goBackToProperty()" class="text-sm text-duke-teal font-semibold hover:underline">Change property</button>
+        <h2 class="text-lg font-bold text-mes-ink">Ready to inspect</h2>
+        <button onclick="goBackToProperty()" class="text-sm text-mes-primary font-semibold hover:underline">Change property</button>
     </div>
 
     <!-- Summary card -->
@@ -165,15 +165,15 @@
         <div class="space-y-3">
             <div>
                 <div class="text-xs text-gray-400 uppercase tracking-wide">Template</div>
-                <div class="font-semibold text-duke-dark" id="confirm-template"></div>
+                <div class="font-semibold text-mes-ink" id="confirm-template"></div>
             </div>
             <div>
                 <div class="text-xs text-gray-400 uppercase tracking-wide">Property</div>
-                <div class="font-semibold text-duke-dark" id="confirm-property"></div>
+                <div class="font-semibold text-mes-ink" id="confirm-property"></div>
             </div>
             <div>
                 <div class="text-xs text-gray-400 uppercase tracking-wide">Building / Unit</div>
-                <div class="font-semibold text-duke-dark" id="confirm-unit">—</div>
+                <div class="font-semibold text-mes-ink" id="confirm-unit">—</div>
             </div>
         </div>
     </div>
@@ -187,7 +187,7 @@
     <!-- Inspector confirmation display (shown in summary after selection) -->
     <div id="confirm-inspector-row" class="hidden bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-4">
         <div class="text-xs text-gray-400 uppercase tracking-wide">Inspector</div>
-        <div class="font-semibold text-duke-dark" id="confirm-inspector-name"></div>
+        <div class="font-semibold text-mes-ink" id="confirm-inspector-name"></div>
         <div class="text-xs text-gray-500" id="confirm-inspector-email"></div>
     </div>
 
@@ -195,7 +195,7 @@
     <div class="mb-6">
         <label class="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
         <textarea id="inspection-notes" rows="2" placeholder="e.g. Annual walkthrough, pre-lease, etc."
-                  class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-duke-teal focus:ring-1 focus:ring-duke-teal resize-none"></textarea>
+                  class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-mes-primary focus:ring-1 focus:ring-mes-primary resize-none"></textarea>
     </div>
 
     <!-- Start button -->
@@ -214,7 +214,7 @@
         <input type="hidden" name="notes" id="form-notes">
 
         <button type="submit"
-                class="w-full py-4 bg-duke-teal hover:bg-duke-dark text-white font-bold text-lg rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 active:scale-[0.98]">
+                class="w-full py-4 bg-mes-primary hover:bg-mes-hover text-white font-bold text-lg rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 active:scale-[0.98]">
             <svg id="start-spinner" class="htmx-indicator w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -276,11 +276,11 @@ function previewTemplate(id, name) {
 
     // Highlight selected card
     document.querySelectorAll('[id^="template-card-"]').forEach(function(el) {
-        el.classList.remove('border-duke-teal', 'ring-2', 'ring-duke-teal/30');
+        el.classList.remove('border-mes-primary', 'ring-2', 'ring-mes-primary/30');
     });
     var card = document.getElementById('template-card-' + id);
     if (card) {
-        card.classList.add('border-duke-teal', 'ring-2', 'ring-duke-teal/30');
+        card.classList.add('border-mes-primary', 'ring-2', 'ring-mes-primary/30');
     }
 
     var previewPanel = document.getElementById('template-preview-' + id);
@@ -320,7 +320,7 @@ function collapseTemplatePreview(id) {
     if (previewPanel) previewPanel.classList.add('hidden');
     // Remove highlight from card
     var card = document.getElementById('template-card-' + id);
-    if (card) card.classList.remove('border-duke-teal', 'ring-2', 'ring-duke-teal/30');
+    if (card) card.classList.remove('border-mes-primary', 'ring-2', 'ring-mes-primary/30');
 }
 
 function selectTemplate(id, name) {
@@ -334,11 +334,11 @@ function selectTemplate(id, name) {
 
     // Highlight selected card
     document.querySelectorAll('[id^="template-card-"]').forEach(function(el) {
-        el.classList.remove('border-duke-teal', 'ring-2', 'ring-duke-teal/30');
+        el.classList.remove('border-mes-primary', 'ring-2', 'ring-mes-primary/30');
     });
     var card = document.getElementById('template-card-' + id);
     if (card) {
-        card.classList.add('border-duke-teal', 'ring-2', 'ring-duke-teal/30');
+        card.classList.add('border-mes-primary', 'ring-2', 'ring-mes-primary/30');
     }
 
     // Cache the selected template for offline use (if not already cached)
@@ -512,9 +512,9 @@ function showStep(step) {
             label.className = 'text-green-600 font-medium';
         } else if (idx === activeIdx) {
             // Active step
-            indicator.className = 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-duke-teal text-white text-xs font-bold';
+            indicator.className = 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-mes-primary text-white text-xs font-bold';
             indicator.textContent = idx + 1;
-            label.className = 'font-semibold text-duke-dark';
+            label.className = 'font-semibold text-mes-ink';
         } else {
             // Future step
             indicator.className = 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-400 text-xs font-bold';

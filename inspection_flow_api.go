@@ -89,7 +89,7 @@ func (a *App) GetTemplatePreviewHTML(c echo.Context) error {
 		totalItems += len(cat.Items)
 		sb.WriteString(fmt.Sprintf(`<div>
 			<div class="flex items-center gap-2 mb-1">
-				<span class="text-xs font-bold text-duke-dark uppercase tracking-wide">%s</span>
+				<span class="text-xs font-bold text-mes-ink uppercase tracking-wide">%s</span>
 				<span class="text-[10px] text-gray-400 bg-gray-100 rounded-full px-1.5 py-0.5">%d</span>
 			</div>
 			<div class="space-y-0.5 pl-2 border-l-2 border-gray-200">`,

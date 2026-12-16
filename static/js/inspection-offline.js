@@ -1,5 +1,5 @@
 /**
- * DukeCam Inspection Offline Storage Layer
+ * MESCam Inspection Offline Storage Layer
  *
  * IndexedDB-backed persistence for inspection data and photo attachments.
  * Ensures inspection progress is never lost due to connectivity gaps.
@@ -8,10 +8,10 @@
  *   - inspection_drafts: Full inspection state (checklist responses, notes, metadata)
  *   - inspection_photos: Pending photo attachments queued for upload
  *
- * Integrates with the existing DukeCam IndexedDB (bumps version to 3).
+ * Integrates with the existing MESCam IndexedDB (bumps version to 3).
  */
 
-const INSPECTION_DB_NAME = 'dukecam';
+const INSPECTION_DB_NAME = 'mescam';
 const INSPECTION_DB_VERSION = 3;
 const DRAFT_STORE = 'inspection_drafts';
 const PHOTO_QUEUE_STORE = 'inspection_photos';

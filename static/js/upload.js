@@ -1,5 +1,5 @@
 /**
- * DukeCam Upload Engine v2
+ * MESCam Upload Engine v2
  * 
  * Bulletproof upload with:
  * - IndexedDB queue (survives browser close)
@@ -12,7 +12,7 @@
  * - Never blocks upload — worker optional
  */
 
-const DB_NAME = 'dukecam';
+const DB_NAME = 'mescam';
 const DB_VERSION = 3;
 const STORE_NAME = 'upload_queue';
 const MAX_CONCURRENT = 2;
@@ -143,16 +143,16 @@ async function openDB() {
             req.onsuccess = (e) => {
                 db = e.target.result;
                 dbAvailable = true;
-                console.log('[DukeCam] IndexedDB ready');
+                console.log('[MESCam] IndexedDB ready');
                 resolve(db);
             };
             req.onerror = (e) => {
-                console.error('[DukeCam] IndexedDB failed to open:', e.target.error);
+                console.error('[MESCam] IndexedDB failed to open:', e.target.error);
                 reject(e.target.error);
             };
         });
     } catch (err) {
-        console.error('[DukeCam] IndexedDB unavailable, using direct upload fallback');
+        console.error('[MESCam] IndexedDB unavailable, using direct upload fallback');
         dbAvailable = false;
         return null;
     }
@@ -165,9 +165,9 @@ function dbPut(item) {
             const tx = db.transaction(STORE_NAME, 'readwrite');
             tx.objectStore(STORE_NAME).put(item);
             tx.oncomplete = () => resolve();
-            tx.onerror = (e) => { console.error('[DukeCam] dbPut error:', e.target.error); reject(e.target.error); };
+            tx.onerror = (e) => { console.error('[MESCam] dbPut error:', e.target.error); reject(e.target.error); };
         } catch (err) {
-            console.error('[DukeCam] dbPut exception:', err);
+            console.error('[MESCam] dbPut exception:', err);
             reject(err);
         }
     });
@@ -182,7 +182,7 @@ function dbDelete(id) {
             tx.oncomplete = () => resolve();
             tx.onerror = (e) => reject(e.target.error);
         } catch (err) {
-            console.error('[DukeCam] dbDelete exception:', err);
+            console.error('[MESCam] dbDelete exception:', err);
             resolve(); // Don't block on cleanup failure
         }
     });
@@ -197,9 +197,9 @@ function dbGetPending() {
             const idx = store.index('status');
             const req = idx.getAll('pending');
             req.onsuccess = () => resolve(req.result);
-            req.onerror = (e) => { console.error('[DukeCam] dbGetPending error:', e.target.error); resolve([]); };
+            req.onerror = (e) => { console.error('[MESCam] dbGetPending error:', e.target.error); resolve([]); };
         } catch (err) {
-            console.error('[DukeCam] dbGetPending exception:', err);
+            console.error('[MESCam] dbGetPending exception:', err);
             resolve([]);
         }
     });
@@ -209,7 +209,7 @@ function dbGetPending() {
 
 async function enqueueFiles(files, projectId, workerId, workerName, caption, tag, buildingId, unitId, scope) {
     const total = files.length;
-    console.log(`[DukeCam] enqueueFiles: ${total} files, project=${projectId}, worker=${workerId || workerName || 'none'}, tag=${tag}`);
+    console.log(`[MESCam] enqueueFiles: ${total} files, project=${projectId}, worker=${workerId || workerName || 'none'}, tag=${tag}`);
     const batchId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString());
     let readFailures = 0;
     let quotaFailures = 0;
@@ -231,10 +231,10 @@ async function enqueueFiles(files, projectId, workerId, workerName, caption, tag
     for (let i = 0; i < fileArr.length; i++) {
         const file = fileArr[i];
         const sizeMB = (file && file.size ? (file.size / 1024 / 1024).toFixed(1) : '?');
-        console.log(`[DukeCam] Enqueue ${i + 1}/${total}: ${file && file.name} (${sizeMB}MB, ${file && file.type || 'unknown'})`);
+        console.log(`[MESCam] Enqueue ${i + 1}/${total}: ${file && file.name} (${sizeMB}MB, ${file && file.type || 'unknown'})`);
 
         if (!file || file.size === 0) {
-            console.warn(`[DukeCam] Empty/unreadable file ${file && file.name} — skipping`);
+            console.warn(`[MESCam] Empty/unreadable file ${file && file.name} — skipping`);
             readFailures++;
             batchTracker.recordFailed(batchId);
             continue;
@@ -244,14 +244,14 @@ async function enqueueFiles(files, projectId, workerId, workerName, caption, tag
         try {
             buffer = await file.arrayBuffer();
         } catch (err) {
-            console.error(`[DukeCam] Failed to read ${file.name}:`, err);
+            console.error(`[MESCam] Failed to read ${file.name}:`, err);
             readFailures++;
             batchTracker.recordFailed(batchId);
             continue;
         }
 
         if (!buffer || buffer.byteLength === 0) {
-            console.warn(`[DukeCam] Zero-byte read on ${file.name} — iCloud placeholder?`);
+            console.warn(`[MESCam] Zero-byte read on ${file.name} — iCloud placeholder?`);
             readFailures++;
             batchTracker.recordFailed(batchId);
             buffer = null;
@@ -293,7 +293,7 @@ async function enqueueFiles(files, projectId, workerId, workerName, caption, tag
         } catch (err) {
             const name = (err && err.name) || '';
             const msg = (err && err.message) || String(err);
-            console.error(`[DukeCam] Enqueue failed for ${file.name}: ${name} ${msg}`);
+            console.error(`[MESCam] Enqueue failed for ${file.name}: ${name} ${msg}`);
             if (name === 'QuotaExceededError' || /quota/i.test(msg)) {
                 quotaFailures++;
             } else {
@@ -324,17 +324,17 @@ async function enqueueFiles(files, projectId, workerId, workerName, caption, tag
 
     if (quotaFailures > 0) {
         showToast(`Storage full — ${quotaFailures} photo${quotaFailures > 1 ? 's' : ''} dropped. Upload current batch first, then add more.`, 'error');
-        console.warn(`[DukeCam] ${quotaFailures} file(s) dropped by IndexedDB quota`);
+        console.warn(`[MESCam] ${quotaFailures} file(s) dropped by IndexedDB quota`);
     }
     if (readFailures > 0) {
         const msg = readFailures === total
             ? `Could not read ${readFailures} photo${readFailures > 1 ? 's' : ''} — photos may not be downloaded from cloud yet`
             : `${readFailures} of ${total} photos could not be read — they may not be downloaded from cloud yet`;
         showToast(msg, 'error');
-        console.warn(`[DukeCam] ${readFailures} file(s) failed to read`);
+        console.warn(`[MESCam] ${readFailures} file(s) failed to read`);
     }
 
-    console.log(`[DukeCam] Enqueue complete: ${enqueued}/${total} queued (${readFailures} unreadable, ${quotaFailures} quota)`);
+    console.log(`[MESCam] Enqueue complete: ${enqueued}/${total} queued (${readFailures} unreadable, ${quotaFailures} quota)`);
 
     if (dbAvailable) {
         registerPhotoSync();
@@ -347,9 +347,9 @@ async function registerPhotoSync() {
         try {
             const reg = await navigator.serviceWorker.ready;
             await reg.sync.register('photo-upload-sync');
-            console.log('[DukeCam] Background Sync registered: photo-upload-sync');
+            console.log('[MESCam] Background Sync registered: photo-upload-sync');
         } catch (err) {
-            console.warn('[DukeCam] Background Sync registration failed:', err);
+            console.warn('[MESCam] Background Sync registration failed:', err);
         }
     }
 }
@@ -357,21 +357,21 @@ async function registerPhotoSync() {
 async function processQueue() {
     if (!dbAvailable) return;
     if (isProcessing) {
-        console.log(`[DukeCam] processQueue: already processing`);
+        console.log(`[MESCam] processQueue: already processing`);
         return;
     }
     isProcessing = true;
-    console.log(`[DukeCam] processQueue: starting`);
+    console.log(`[MESCam] processQueue: starting`);
 
     try {
         while (true) {
             if (activeUploads >= MAX_CONCURRENT) {
-                console.log(`[DukeCam] processQueue: at max concurrent (${activeUploads}/${MAX_CONCURRENT})`);
+                console.log(`[MESCam] processQueue: at max concurrent (${activeUploads}/${MAX_CONCURRENT})`);
                 break;
             }
 
             const pending = await dbGetPending();
-            console.log(`[DukeCam] processQueue: ${pending.length} pending`);
+            console.log(`[MESCam] processQueue: ${pending.length} pending`);
             if (pending.length === 0) break;
 
             pending.sort((a, b) => a.addedAt - b.addedAt);
@@ -388,7 +388,7 @@ async function processQueue() {
             });
         }
     } catch (err) {
-        console.error('[DukeCam] processQueue error:', err);
+        console.error('[MESCam] processQueue error:', err);
     }
 
     isProcessing = false;
@@ -397,18 +397,18 @@ async function processQueue() {
 // ─── Upload (queued) ─────────────────────────────────────────────
 
 async function uploadItem(item) {
-    console.log(`[DukeCam] uploadItem: ${item.id} (${item.fileName}, ${item.blob.byteLength} bytes)`);
+    console.log(`[MESCam] uploadItem: ${item.id} (${item.fileName}, ${item.blob.byteLength} bytes)`);
     try {
         const result = await doUpload(item);
 
-        console.log(`[DukeCam] Upload success: ${item.fileName} → id=${result.id}`);
+        console.log(`[MESCam] Upload success: ${item.fileName} → id=${result.id}`);
         await dbDelete(item.id);
         updateQueueItem(item.id, 'done', '✓ Uploaded');
         batchTracker.recordUploaded(item.batchId);
         fadeOutQueueItem(item.id);
 
     } catch (err) {
-        console.error(`[DukeCam] Upload failed: ${item.fileName}`, err);
+        console.error(`[MESCam] Upload failed: ${item.fileName}`, err);
         item.retries++;
         if (item.retries >= MAX_RETRIES) {
             item.status = 'failed';
@@ -429,21 +429,21 @@ async function uploadItem(item) {
 // ─── Upload (direct fallback, no IndexedDB) ──────────────────────
 
 async function directUpload(item) {
-    console.log(`[DukeCam] directUpload: ${item.fileName}`);
+    console.log(`[MESCam] directUpload: ${item.fileName}`);
     updateQueueItem(item.id, 'uploading', 'Uploading...');
 
     let retries = 0;
     while (retries < MAX_RETRIES) {
         try {
             const result = await doUpload(item);
-            console.log(`[DukeCam] Direct upload success: ${item.fileName} → id=${result.id}`);
+            console.log(`[MESCam] Direct upload success: ${item.fileName} → id=${result.id}`);
             updateQueueItem(item.id, 'done', '✓ Uploaded');
             batchTracker.recordUploaded(item.batchId);
             fadeOutQueueItem(item.id);
             return;
         } catch (err) {
             retries++;
-            console.error(`[DukeCam] Direct upload attempt ${retries} failed:`, err);
+            console.error(`[MESCam] Direct upload attempt ${retries} failed:`, err);
             if (retries >= MAX_RETRIES) {
                 updateQueueItem(item.id, 'error', `Failed after ${MAX_RETRIES} attempts`);
                 batchTracker.recordFailed(item.batchId);
@@ -495,7 +495,7 @@ function doUpload(item) {
         };
 
         xhr.onload = () => {
-            console.log(`[DukeCam] XHR response: ${xhr.status} ${xhr.responseText.substring(0, 200)}`);
+            console.log(`[MESCam] XHR response: ${xhr.status} ${xhr.responseText.substring(0, 200)}`);
             if (xhr.status >= 200 && xhr.status < 300) {
                 try {
                     resolve(JSON.parse(xhr.responseText));
@@ -508,11 +508,11 @@ function doUpload(item) {
         };
 
         xhr.onerror = () => {
-            console.error('[DukeCam] XHR network error');
+            console.error('[MESCam] XHR network error');
             reject(new Error('Network error'));
         };
         xhr.ontimeout = () => {
-            console.error('[DukeCam] XHR timeout (120s)');
+            console.error('[MESCam] XHR timeout (120s)');
             reject(new Error('Timeout'));
         };
 
@@ -557,20 +557,20 @@ async function resumePendingUploads() {
             }
         };
     } catch (err) {
-        console.error('[DukeCam] resumePendingUploads error:', err);
+        console.error('[MESCam] resumePendingUploads error:', err);
     }
 }
 
 // ─── Online/Offline detection ────────────────────────────────────
 
 window.addEventListener('online', () => {
-    console.log('[DukeCam] Back online');
+    console.log('[MESCam] Back online');
     showToast('Back online — resuming uploads', 'success');
     processQueue();
 });
 
 window.addEventListener('offline', () => {
-    console.log('[DukeCam] Went offline');
+    console.log('[MESCam] Went offline');
     showToast('Offline — photos will upload when connected', 'error');
 });
 
@@ -578,8 +578,8 @@ window.addEventListener('offline', () => {
 // anything itself — this page is the only uploader. It just wakes us up.
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'dukecam-process-queue') {
-            console.log('[DukeCam] Woken by service worker sync');
+        if (event.data && event.data.type === 'mescam-process-queue') {
+            console.log('[MESCam] Woken by service worker sync');
             processQueue();
         }
     });
@@ -593,23 +593,23 @@ let cameraInputPending = null;
 
 function watchCameraInput(inputEl) {
     cameraInputPending = inputEl;
-    console.log('[DukeCam] Watching for camera return on:', inputEl.id);
+    console.log('[MESCam] Watching for camera return on:', inputEl.id);
 }
 
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && cameraInputPending) {
-        console.log('[DukeCam] Page became visible, checking camera input');
+        console.log('[MESCam] Page became visible, checking camera input');
         // Small delay — browser needs time to populate the input
         setTimeout(() => {
             const input = cameraInputPending;
             if (input && input.files && input.files.length > 0) {
-                console.log(`[DukeCam] visibilitychange: found ${input.files.length} files in ${input.id}`);
+                console.log(`[MESCam] visibilitychange: found ${input.files.length} files in ${input.id}`);
                 // Only fire if handleFiles exists (set by project page)
                 if (typeof handleFiles === 'function') {
                     handleFiles(input.files);
                 }
             } else {
-                console.log('[DukeCam] visibilitychange: no files found in camera input');
+                console.log('[MESCam] visibilitychange: no files found in camera input');
             }
             cameraInputPending = null;
         }, 500);
@@ -649,7 +649,7 @@ function renderQueueItem(item) {
         const url = URL.createObjectURL(previewBlob);
         div.querySelector('img').src = url;
     } catch (e) {
-        console.warn('[DukeCam] Could not create preview:', e);
+        console.warn('[MESCam] Could not create preview:', e);
     }
 
     container.prepend(div);
@@ -709,12 +709,12 @@ async function retryItem(id) {
             }
         };
     } catch (err) {
-        console.error('[DukeCam] retryItem error:', err);
+        console.error('[MESCam] retryItem error:', err);
     }
 }
 
 function showToast(message, type) {
-    console.log(`[DukeCam] Toast: ${message} (${type})`);
+    console.log(`[MESCam] Toast: ${message} (${type})`);
     let container = document.getElementById('toast-container');
     if (!container) {
         container = document.createElement('div');
@@ -745,10 +745,10 @@ function escapeHtml(str) {
 
 // ─── Initialize ──────────────────────────────────────────────────
 
-console.log('[DukeCam] Upload engine v2 loading');
+console.log('[MESCam] Upload engine v2 loading');
 openDB().then(() => {
-    console.log(`[DukeCam] DB ready (available=${dbAvailable})`);
+    console.log(`[MESCam] DB ready (available=${dbAvailable})`);
     resumePendingUploads();
 }).catch((err) => {
-    console.warn('[DukeCam] DB init failed, direct upload mode:', err);
+    console.warn('[MESCam] DB init failed, direct upload mode:', err);
 });

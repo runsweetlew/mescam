@@ -95,7 +95,7 @@ func (a *App) CreateFyxtWorkOrderHandler(c echo.Context) error {
 		title = title[:80]
 	}
 	if title == "" {
-		title = "DukeCam inspection"
+		title = "MESCam inspection"
 	}
 	due := ""
 	if req.TargetDate != nil && len(*req.TargetDate) >= 10 {

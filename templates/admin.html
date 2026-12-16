@@ -1,5 +1,5 @@
-{{define "title"}}Admin — DukeCam{{end}}
-{{define "header_right"}}<a href="/" class="text-duke-light hover:text-white transition-colors">← Back</a>{{end}}
+{{define "title"}}Admin — MESCam{{end}}
+{{define "header_right"}}<a href="/" class="text-mes-mist hover:text-white transition-colors">← Back</a>{{end}}
 
 {{define "content"}}
 <div class="max-w-4xl mx-auto p-4 space-y-6">
@@ -10,28 +10,28 @@
         <div class="flex items-center gap-3">
             <span class="text-2xl">🔍</span>
             <div class="flex-1">
-                <h2 class="text-lg font-bold text-duke-dark group-hover:text-duke-teal transition-colors">Inspection Templates</h2>
+                <h2 class="text-lg font-bold text-mes-ink group-hover:text-mes-primary transition-colors">Inspection Templates</h2>
                 <p class="text-sm text-gray-500">Create and manage property inspection checklists</p>
             </div>
-            <span class="text-gray-400 group-hover:text-duke-teal transition-colors text-xl">→</span>
+            <span class="text-gray-400 group-hover:text-mes-primary transition-colors text-xl">→</span>
         </div>
     </a>
 
     <!-- Projects -->
     <div class="bg-white rounded-xl p-5 shadow-sm">
-        <h2 class="text-lg font-bold text-duke-dark mb-4">📁 Projects</h2>
+        <h2 class="text-lg font-bold text-mes-ink mb-4">📁 Projects</h2>
 
         <form hx-post="/api/admin/project" hx-target="#project-list" hx-swap="beforeend"
               hx-on::after-request="var box=document.getElementById('project-error'); if(event.detail.successful){this.reset(); box.classList.add('hidden'); box.textContent='';} else {box.textContent=(event.detail.xhr&&event.detail.xhr.responseText)?event.detail.xhr.responseText:'Could not add project — please try again.'; box.classList.remove('hidden');}"
               class="flex flex-wrap gap-2 mb-4">
             <input name="name" placeholder="Project name" required
-                   class="flex-1 min-w-[150px] px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-duke-teal focus:outline-none">
+                   class="flex-1 min-w-[150px] px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-mes-primary focus:outline-none">
             <input name="slug" placeholder="slug (optional — auto from name)"
-                   class="w-32 px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-duke-teal focus:outline-none">
+                   class="w-32 px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-mes-primary focus:outline-none">
             <input name="address" placeholder="Address (optional)"
-                   class="flex-1 min-w-[150px] px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-duke-teal focus:outline-none">
+                   class="flex-1 min-w-[150px] px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-mes-primary focus:outline-none">
             <button type="submit"
-                    class="px-5 py-2.5 bg-duke-teal text-white rounded-lg font-semibold hover:bg-duke-dark transition-colors">
+                    class="px-5 py-2.5 bg-mes-primary text-white rounded-lg font-semibold hover:bg-mes-hover transition-colors">
                 Add Project
             </button>
         </form>
@@ -47,15 +47,15 @@
 
     <!-- Workers -->
     <div class="bg-white rounded-xl p-5 shadow-sm">
-        <h2 class="text-lg font-bold text-duke-dark mb-4">👷 Workers</h2>
+        <h2 class="text-lg font-bold text-mes-ink mb-4">👷 Workers</h2>
 
         <form hx-post="/api/admin/worker" hx-target="#worker-list" hx-swap="beforeend"
               hx-on::after-request="if(event.detail.successful) this.reset()"
               class="flex gap-2 mb-4">
             <input name="name" placeholder="Worker name" required
-                   class="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-duke-teal focus:outline-none">
+                   class="flex-1 px-3 py-2.5 border-2 border-gray-200 rounded-lg text-base focus:border-mes-primary focus:outline-none">
             <button type="submit"
-                    class="px-5 py-2.5 bg-duke-teal text-white rounded-lg font-semibold hover:bg-duke-dark transition-colors">
+                    class="px-5 py-2.5 bg-mes-primary text-white rounded-lg font-semibold hover:bg-mes-hover transition-colors">
                 Add Worker
             </button>
         </form>

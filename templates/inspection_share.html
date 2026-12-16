@@ -1,13 +1,13 @@
 {{define "title"}}Inspection — {{.Inspection.PropertyName}}{{end}}
 
-{{define "header_right"}}<span class="text-duke-light text-xs font-medium px-2 py-1 bg-white/10 rounded-full">Read Only</span>{{end}}
+{{define "header_right"}}<span class="text-mes-mist text-xs font-medium px-2 py-1 bg-white/10 rounded-full">Read Only</span>{{end}}
 
 {{define "content"}}
 <!-- Header -->
 <div class="bg-white border-b border-gray-200 px-4 py-3 sticky top-[52px] z-40">
     <div class="flex items-center justify-between gap-3">
         <div class="flex-1 min-w-0">
-            <h1 class="text-base font-bold text-duke-dark truncate">{{.Inspection.PropertyName}}</h1>
+            <h1 class="text-base font-bold text-mes-ink truncate">{{.Inspection.PropertyName}}</h1>
             <div class="text-xs text-gray-400 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {{if .Inspection.InspectorName}}<span>{{.Inspection.InspectorName}}</span>{{end}}
                 {{if eq .Inspection.Status "completed"}}
@@ -32,11 +32,11 @@
     <!-- Progress bar -->
     <div class="mt-2 pt-2 border-t border-gray-100">
         <div class="flex items-center justify-between text-xs mb-1">
-            <span class="font-semibold text-duke-dark">{{.Stats.Completed}} / {{.Stats.Total}} items</span>
+            <span class="font-semibold text-mes-ink">{{.Stats.Completed}} / {{.Stats.Total}} items</span>
             <span class="text-gray-400">{{.Stats.ProgressPct}}%</span>
         </div>
         <div class="w-full bg-gray-200 rounded-full h-2">
-            <div class="h-2 rounded-full bg-duke-teal" style="width: {{.Stats.ProgressPct}}%"></div>
+            <div class="h-2 rounded-full bg-mes-primary" style="width: {{.Stats.ProgressPct}}%"></div>
         </div>
         <div class="flex gap-3 mt-1.5 text-[11px]">
             <span class="text-green-600">✓ {{.Stats.Passed}} pass</span>
@@ -52,7 +52,7 @@
     {{range .RenderedCategories}}
     <div>
         <div class="flex items-center gap-2 mb-3">
-            <h2 class="text-sm font-bold text-duke-dark uppercase tracking-wide">{{.Name}}</h2>
+            <h2 class="text-sm font-bold text-mes-ink uppercase tracking-wide">{{.Name}}</h2>
             <span class="text-[10px] text-gray-400 bg-gray-100 rounded-full px-2 py-0.5">{{.ItemCount}} items</span>
         </div>
         <div class="space-y-2">
@@ -69,7 +69,7 @@
 
 <!-- Branding footer -->
 <div class="px-4 pb-8 text-center text-xs text-gray-400 border-t border-gray-100 pt-4">
-    Shared via <span class="font-semibold text-duke-dark">DukeCam</span>
+    Shared via <span class="font-semibold text-mes-ink">MESCam</span>
 </div>
 
 <!-- Lightbox -->

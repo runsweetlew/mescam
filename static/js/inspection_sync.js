@@ -1,5 +1,5 @@
 /**
- * DukeCam Inspection Sync Engine
+ * MESCam Inspection Sync Engine
  *
  * Background sync processor for offline-queued inspection data.
  * Builds on inspection-offline.js (IndexedDB storage layer) and syncs
@@ -108,9 +108,9 @@ window.addEventListener('offline', () => {
     setSyncOnline(false);
 });
 
-// Also listen for dukecam custom events from base.html
-window.addEventListener('dukecam:online', () => setSyncOnline(true));
-window.addEventListener('dukecam:offline', () => setSyncOnline(false));
+// Also listen for mescam custom events from base.html
+window.addEventListener('mescam:online', () => setSyncOnline(true));
+window.addEventListener('mescam:offline', () => setSyncOnline(false));
 
 // ─── Sync Panel UI ───────────────────────────────────────────────
 
@@ -213,8 +213,8 @@ async function updateSyncBadges() {
         await updateSyncItemsList(status);
 
         // Update base template's pending count
-        if (typeof window.dukecamUpdatePendingCount === 'function') {
-            window.dukecamUpdatePendingCount();
+        if (typeof window.mescamUpdatePendingCount === 'function') {
+            window.mescamUpdatePendingCount();
         }
     } catch (err) {
         console.error('[InspSync] updateSyncBadges error:', err);
@@ -262,7 +262,7 @@ function syncItemHTML(icon, text, status) {
     };
     const colors = {
         pending: 'text-amber-600',
-        syncing: 'text-duke-teal',
+        syncing: 'text-mes-primary',
         error: 'text-red-600',
     };
     return `<div class="px-3 py-2 flex items-center gap-2 text-xs ${colors[status] || 'text-gray-500'}">
@@ -787,7 +787,7 @@ async function handleOfflineAdhocCreate(inspectionId, el) {
             <div id="${tempId}" class="bg-white rounded-xl border border-amber-200 p-4 opacity-80">
                 <div class="flex items-start gap-3">
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-duke-dark">${escapedLabel}</p>
+                        <p class="text-sm font-medium text-mes-ink">${escapedLabel}</p>
                         ${escapedDesc ? `<p class="text-xs text-gray-400 mt-0.5">${escapedDesc}</p>` : ''}
                         <span class="inline-flex items-center gap-1 mt-1 text-[10px] text-amber-600 font-medium">
                             <svg class="w-3 h-3 animate-pulse" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"/></svg>
@@ -1034,7 +1034,7 @@ async function cleanupSyncedDrafts() {
  * When the user returns to the tab (e.g., switches back from another app
  * on mobile), re-check connectivity and trigger sync if needed.
  * This is critical for mobile inspectors who frequently switch between
- * the camera app and DukeCam.
+ * the camera app and MESCam.
  */
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {

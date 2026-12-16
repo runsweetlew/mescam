@@ -504,11 +504,11 @@ func renderProgressBarHTML(stats InspectionStats) string {
 	return fmt.Sprintf(`
 		<div id="inspection-progress" hx-swap-oob="true">
 			<div class="flex items-center justify-between text-xs mb-1">
-				<span class="font-semibold text-duke-dark">%d / %d items</span>
+				<span class="font-semibold text-mes-ink">%d / %d items</span>
 				<span class="text-gray-400">%d%%</span>
 			</div>
 			<div class="w-full bg-gray-200 rounded-full h-2">
-				<div class="h-2 rounded-full bg-duke-teal transition-all duration-300" style="width: %d%%"></div>
+				<div class="h-2 rounded-full bg-mes-primary transition-all duration-300" style="width: %d%%"></div>
 			</div>
 			<div class="flex gap-3 mt-1.5 text-[11px]">
 				<span class="text-green-600">✓ %d pass</span>
@@ -589,7 +589,7 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 	} else if photoOnly {
 		adhocHTML = fmt.Sprintf(`
 			<div class="flex items-center gap-1.5 mt-1">
-				<span class="inline-flex items-center text-[10px] text-duke-teal bg-duke-teal/10 rounded-full px-2 py-0.5 font-medium">photos</span>
+				<span class="inline-flex items-center text-[10px] text-mes-primary bg-mes-primary/10 rounded-full px-2 py-0.5 font-medium">photos</span>
 				<button hx-delete="/api/inspections/%d/adhoc/%d" hx-target="#%s" hx-swap="outerHTML"
 					hx-confirm="Remove this photo group and its photos?"
 					class="text-[10px] text-gray-400 hover:text-red-500 transition-colors">remove</button>
@@ -638,7 +638,7 @@ func renderChecklistItemHTML(inspectionID int, item InspectionChecklistItem, pho
 		<div id="%s" class="border rounded-xl p-3 %s transition-colors">
 			<div class="flex items-start justify-between gap-2">
 				<div class="flex-1 min-w-0">
-					<span class="text-sm font-medium text-duke-dark">%s</span>%s
+					<span class="text-sm font-medium text-mes-ink">%s</span>%s
 					%s
 					%s
 					%s

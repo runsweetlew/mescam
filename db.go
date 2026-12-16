@@ -336,10 +336,10 @@ func (db *DB) CreateProject(ctx context.Context, name, slug string, address, des
 	return &p, nil
 }
 
-// GetOrCreateProjectForBuilding resolves the DukeCam project that backs a
+// GetOrCreateProjectForBuilding resolves the MESCam project that backs a
 // PropertyOS building, creating it on first use so the "no project linked"
 // banner clears itself (claudecode-u61f). Resolution order:
-//  1. preferredSlug (the buildings.dukecam_slug PropertyOS already knows), if set
+//  1. preferredSlug (the buildings.mescam_slug PropertyOS already knows), if set
 //  2. a slug derived from the building name
 //  3. otherwise create a new project from name/address
 //

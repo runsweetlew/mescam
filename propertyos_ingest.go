@@ -14,7 +14,7 @@ import (
 // Inbound, server-to-server upload path used by PropertyOS's
 // /api/buildings/[id]/photos proxy. The PropertyOS proxy has already
 // authenticated the property manager and verified building access; this route
-// trusts it via a shared bearer token (DUKECAM_INGEST_TOKEN) and records the
+// trusts it via a shared bearer token (MESCAM_INGEST_TOKEN) and records the
 // PM as the uploader. The no-login worker path (/api/upload) is unaffected.
 
 var slugNonAlnum = regexp.MustCompile(`[^a-z0-9]+`)
@@ -28,7 +28,7 @@ func slugify(s string) string {
 }
 
 // ingestAuth gates the PropertyOS ingest routes with the shared bearer token.
-// Fails closed: a route is unreachable until DUKECAM_INGEST_TOKEN is configured.
+// Fails closed: a route is unreachable until MESCAM_INGEST_TOKEN is configured.
 func (a *App) ingestAuth(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		expected := a.config.IngestToken
@@ -61,10 +61,10 @@ func optionalStrForm(c echo.Context, field string) *string {
 
 // PropertyOSIngestPhoto handles POST /api/propertyos/photos.
 // Multipart form: file, building_id (req), building_name, building_address,
-// dukecam_slug, scope, unit_id, tenant_id, tenant_name, caption, tag,
+// mescam_slug, scope, unit_id, tenant_id, tenant_name, caption, tag,
 // uploader_name. Resolves-or-creates the building's project, matches the
-// uploader to a DukeCam worker by name, saves the photo, and returns the slug
-// so PropertyOS can persist buildings.dukecam_slug.
+// uploader to a MESCam worker by name, saves the photo, and returns the slug
+// so PropertyOS can persist buildings.mescam_slug.
 func (a *App) PropertyOSIngestPhoto(c echo.Context) error {
 	ctx := c.Request().Context()
 
@@ -83,7 +83,7 @@ func (a *App) PropertyOSIngestPhoto(c echo.Context) error {
 	}
 
 	// Resolve (or create) the project that backs this building.
-	project, err := a.db.GetOrCreateProjectForBuilding(ctx, c.FormValue("dukecam_slug"), buildingName, optionalStrForm(c, "building_address"))
+	project, err := a.db.GetOrCreateProjectForBuilding(ctx, c.FormValue("mescam_slug"), buildingName, optionalStrForm(c, "building_address"))
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "project resolve failed"})
 	}
@@ -101,7 +101,7 @@ func (a *App) PropertyOSIngestPhoto(c echo.Context) error {
 		}
 	}
 
-	// Uploader: match the PM to an existing DukeCam worker by name; otherwise
+	// Uploader: match the PM to an existing MESCam worker by name; otherwise
 	// stamp the free-text name so attribution survives even without a worker row.
 	uploader := strings.TrimSpace(c.FormValue("uploader_name"))
 	var workerID *int

@@ -1,4 +1,4 @@
-module dukecam
+module mescam
 
 go 1.25.11
 
