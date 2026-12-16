@@ -30,6 +30,7 @@ type Config struct {
 	PropertyOSURL   string
 	PropertyOSToken string
 	IngestToken     string // shared bearer for the PropertyOS ingest routes
+	AdminPassword   string // gates /admin and /api/admin; empty = locked
 	POSDatabaseURL  string // read-only DSN to the PropertyOS DB (units for the capture picker)
 }
 
@@ -74,6 +75,7 @@ func loadConfig() Config {
 		PropertyOSURL:   getEnv("PROPERTYOS_URL", "http://localhost:4125"),
 		PropertyOSToken: getEnv("PROPERTYOS_TOKEN", ""),
 		IngestToken:     getEnv("MESCAM_INGEST_TOKEN", ""),
+		AdminPassword:   os.Getenv("ADMIN_PASSWORD"),
 		POSDatabaseURL:  getEnv("POS_DB_URL", ""),
 	}
 }
@@ -98,6 +100,9 @@ func (a *App) registerRoutes(e *echo.Echo) {
 	e.GET("/", a.HomePage)
 	e.GET("/p/:slug", a.ProjectPage)
 	e.GET("/share/:slug", a.SharePage)
+	e.GET("/admin/login", a.AdminLoginPage)
+	e.POST("/admin/login", a.AdminLoginSubmit)
+	e.GET("/admin/logout", a.AdminLogout)
 	e.GET("/admin", a.AdminPage)
 	e.GET("/why", a.WhyPage)
 	e.GET("/why/:filename", a.WhyAssets)
@@ -291,6 +296,7 @@ func main() {
 		Format: "${time_rfc3339} ${method} ${uri} ${status} ${latency_human}\n",
 	}))
 	e.Use(middleware.Recover())
+	e.Use(app.adminGate)
 	e.Use(middleware.BodyLimit(fmt.Sprintf("%dM", cfg.MaxUploadMB)))
 
 	e.Static("/static", "static")

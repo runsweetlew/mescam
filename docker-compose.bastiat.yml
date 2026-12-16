@@ -17,6 +17,7 @@ services:
       - BASE_URL=https://mescam.lewbutler.com
       - MAX_UPLOAD_MB=50
       - PORT=4010
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     volumes:
       - mescam-photos:/data
 
